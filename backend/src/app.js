@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 require('dotenv').config();
 
 const { setAuditUser } = require('./middlewares/auditContext.middleware');
@@ -12,6 +13,11 @@ initI18n().catch((err) => console.error('Error inicializando i18n:', err));
 const routes = require('./routes');
 
 const app = express();
+
+// Cabeceras HTTP de seguridad (OWASP / Helmet)
+app.use(helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
 
 // Middlewares Globales
 const allowedOrigins = [
@@ -37,7 +43,7 @@ app.use(cors({
     credentials: true
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 app.use(i18nMiddleware());
 
 // Contexto de auditoría global para envolver la petición HTTP
@@ -54,7 +60,6 @@ app.get('/api/v1/health', (req, res) => {
         status: 'success',
         message: t(req, 'common:health'),
         locale: req.language,
-        environment: process.env.APP_ENV,
         timestamp: new Date().toISOString(),
     });
 });

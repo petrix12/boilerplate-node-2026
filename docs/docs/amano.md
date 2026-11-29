@@ -13,20 +13,15 @@
 ## -------------------------------
 #### Frontend
 1. Home:
-    + Dev:  `http://localhost:5173`
-    + Prod: `https://familytree2026.vercel.app`
-2. Prueba de Registro:
-    + Dev:  `http://localhost:5173/register`
-    + Prod: `https://familytree2026.vercel.app/register`
-3. Prueba de Vista Protegida:
-    + Dev:  `http://localhost:5173/dashboard`
-    + Prod: `https://familytree2026.vercel.app/dashboard`
+    + Dev:  `https://boilerplate-localhost.com` (o `http://localhost:5173`)
+2. Prueba de Registro: `/register`
+3. Prueba de Vista Protegida: `/dashboard`
 4. Prueba de Rehidratación de Sesión (Persistence):
-    + Presiona F5 (Recargar página). El Navigation Guard debe ejecutar `fetchUser()`, validar el token contra el endpoint GET `/me` y mantenerte en `/dashboard` sin cerrar tu sesión.
+    + Presiona F5. El Navigation Guard debe ejecutar `fetchUser()`, validar el token contra GET `/me` y mantenerte en `/dashboard`.
 5. Prueba de Cierre de Sesión:
-    + Haz clic en el botón Cerrar Sesión. Debe limpiar el localStorage, borrar el usuario de Pinia y redirigirte a `/login`.
+    + Cerrar sesión limpia `localStorage`/Pinia y redirige a `/login`.
 6. Prueba de Protección de Rutas:
-    + Estando deslogueado, intenta escribir manualmente `http://localhost:5173/dashboard` en la barra de direcciones. El Navigation Guard debe rebotarte de inmediato a `/login`.
+    + Deslogueado, `/dashboard` debe rebotar a `/login`.
 
 
 
@@ -67,18 +62,14 @@
 ## Tareas
 ### Pendientes
 + ◻️ Establecer politicas de seguridad en tablas de base de datos de supabase.
-+ ◻️ Revisar la seguridad del backend.
-+ ◻️ Seguridad y Hardening HTTP (Backend): helmet para configurar cabeceras HTTP seguras.
-+ ◻️ Seguridad y Hardening HTTP (Backend): express-rate-limit para prevención de ataques de fuerza bruta en rutas críticas (/login, /register, /forgot-password).
-+ ◻️ Seguridad y Hardening HTTP (Backend): Desinfección de entrada contra inyecciones SQL / XSS y sanitización de payloads JSON.
 + ◻️ Documentación de API con OpenAPI/Swagger (opcional; no bloqueante mientras exista VitePress).
-+ ◻️ Ampliar cobertura de pruebas (users, roles, permisos RBAC en endpoints).
-+ ◻️ Asegurar que los endpoints en el backend se puedan ejecutar según los permisos que les corresponde.
-+ ◻️ Ajustar detalles en subidas de avatar (que el backend y el frontend soliciten el mismo peso, mensajes más claros).
 + ◻️ CD (deploy automático a staging/producción) — separado del CI de lint/test.
 
 
 ### Terminadas
++ ✅ Hardening HTTP: helmet + express-rate-limit en auth + límite JSON; RBAC en IA/logs; fix avatar admin SUPER_ADMIN; DOMPurify en chat IA.
++ ✅ Ampliar cobertura de pruebas RBAC (users/ai/logs/avatar admin) y asegurar endpoints según permisos.
++ ✅ Ajuste avatar: límite 2MB FE/BE, whitelist MIME+extensión, mensajes i18n.
 + ✅ Multi-idiomas ES/EN (vue-i18n + i18next, default en .env, preferencia en BD vía perfil, Accept-Language).
 + ✅ CI básico (GitHub Actions): lint frontend + tests backend con PostgreSQL de servicio.
 + ✅ Pruebas mínimas backend: health, 404, auth integración y unitarias del contrato `authSession.util`.

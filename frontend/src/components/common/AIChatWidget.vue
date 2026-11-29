@@ -2,6 +2,7 @@
 <script setup>
 import { ref, nextTick, computed, onMounted, onUnmounted } from 'vue';
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 import { useAIStore } from '@/stores/ai.store';
 
 const aiStore = useAIStore();
@@ -37,7 +38,10 @@ marked.setOptions({
 
 const renderMarkdown = (content, role) => {
     if (role === 'user') return escapeHtml(content);
-    return marked.parse(content);
+    // Sanitiza HTML del modelo para mitigar XSS vía v-html
+    return DOMPurify.sanitize(marked.parse(content || ''), {
+        USE_PROFILES: { html: true },
+    });
 };
 
 const escapeHtml = (text) => {

@@ -18,7 +18,7 @@ router.delete('/avatar', userController.deleteAvatar);
 const createUserValidation = [
     body('name').notEmpty().withMessage('El nombre es obligatorio'),
     body('email').isEmail().withMessage('Correo electrónico inválido'),
-    body('password').isLength({ min: 6 }).withMessage('La contraseña debe tener al menos 6 caracteres'),
+    body('password').isLength({ min: 8 }).withMessage('La contraseña debe tener al menos 8 caracteres'),
     validate,
 ];
 
@@ -28,8 +28,8 @@ router.put('/:id', checkPermission('users:update'), userController.updateUser);
 router.put('/:id/roles', authorizeRoles('SUPER_ADMIN'), userController.updateUserRoles);
 router.delete('/:id', checkPermission('users:delete'), userController.deleteUser);
 
-// 🆕 Endpoints Administrativos para Avatar por ID
-router.post('/:id/avatar', checkPermission('SUPER_ADMIN'), upload.single('avatar'), userController.uploadUserAvatarById);
-router.delete('/:id/avatar', checkPermission('SUPER_ADMIN'), userController.deleteUserAvatarById);
+// Endpoints administrativos para avatar por ID (rol SUPER_ADMIN)
+router.post('/:id/avatar', authorizeRoles('SUPER_ADMIN'), upload.single('avatar'), userController.uploadUserAvatarById);
+router.delete('/:id/avatar', authorizeRoles('SUPER_ADMIN'), userController.deleteUserAvatarById);
 
 module.exports = router;  

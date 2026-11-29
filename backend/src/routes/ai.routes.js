@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const aiController = require('../controllers/ai.controller');
-const { authenticateJWT } = require('../middlewares/auth.middleware');
+const { authenticateJWT, checkPermission } = require('../middlewares/auth.middleware');
 
-// Todas las rutas de IA requieren autenticación previa
+// Diagnóstico y chat de sistema: solo roles con permiso de logs/sistema
 router.use(authenticateJWT);
+router.use(checkPermission('system:logs:read'));
 
 // GET /api/v1/ai/diagnostic
 router.get('/diagnostic', aiController.getSystemDiagnostic);

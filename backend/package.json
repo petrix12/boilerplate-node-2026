@@ -26,7 +26,7 @@
     "homepage": "https://github.com/petrix12/boilerplate-node-2026/tree/main/backend#readme",
     "keywords": [],
     "author": "",
-    "license": "ISC",
+    "license": "MIT",
     "dependencies": {
         "@aws-sdk/client-s3": "^3.1127.0",
         "@getbrevo/brevo": "^6.0.3",
@@ -36,7 +36,9 @@
         "cors": "^2.8.6",
         "dotenv": "^17.4.2",
         "express": "^4.21.2",
+        "express-rate-limit": "^8.7.5",
         "express-validator": "^7.3.2",
+        "helmet": "^8.3.0",
         "i18next": "^27.2.10",
         "i18next-http-middleware": "^3.11.1",
         "jsonwebtoken": "^9.0.3",
