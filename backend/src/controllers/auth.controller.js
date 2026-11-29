@@ -9,68 +9,89 @@ const {
     getFeatureFlags,
     sendAuthSuccess,
 } = require('../utils/authSession.util');
+const { t } = require('../i18n');
+const { normalizeLocale } = require('../utils/locale.util');
+
+const toPublicUser = (user, roles = [], permissions = []) => ({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    avatarUrl: user.avatarUrl,
+    locale: user.locale || 'es',
+    roles,
+    permissions,
+    ...(user.createdAt ? { createdAt: user.createdAt } : {}),
+    ...(typeof user.isVerified === 'boolean' ? { isVerified: user.isVerified } : {}),
+});
 
 const register = async (req, res) => {
     try {
         const { email, password, firstName, lastName } = req.body;
         const fullName = `${firstName} ${lastName}`;
+        const locale = normalizeLocale(req.language || req.headers['accept-language']);
 
         const existingUser = await prisma.user.findUnique({ where: { email } });
         if (existingUser) {
-            return res.status(400).json({ status: 'fail', message: 'El correo electrónico ya está registrado' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'auth:emailAlreadyRegistered') });
         }
 
         const salt = await bcrypt.genSalt(10);
         const passwordHash = await bcrypt.hash(password, salt);
 
-        // Evaluar si la verificación está activa
         const isVerificationEnabled = process.env.MAIL_ENABLE_VERIFICATION === 'true';
-        
+
         let verificationToken = null;
         let tokenExpiresAt = null;
-        let isVerified = true; // Por defecto true si la opción está apagada
+        let isVerified = true;
 
         if (isVerificationEnabled) {
             isVerified = false;
             verificationToken = crypto.randomBytes(32).toString('hex');
-            tokenExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // Expira en 24 horas
+            tokenExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
         }
 
         const newUser = await prisma.user.create({
-            data: { 
-                email, 
-                password: passwordHash, 
+            data: {
+                email,
+                password: passwordHash,
                 name: fullName,
+                locale,
                 isVerified,
                 verificationToken,
-                tokenExpiresAt
+                tokenExpiresAt,
             },
-            select: { id: true, email: true, name: true, avatarUrl: true, createdAt: true, isVerified: true },
+            select: {
+                id: true,
+                email: true,
+                name: true,
+                avatarUrl: true,
+                locale: true,
+                createdAt: true,
+                isVerified: true,
+            },
         });
 
-        // Si está activa la verificación, enviamos el correo y no devolvemos token de acceso inmediato
         if (isVerificationEnabled) {
-            await sendVerificationEmail(email, verificationToken);
+            await sendVerificationEmail(email, verificationToken, fullName, locale);
             return res.status(201).json({
                 status: 'success',
-                message: 'Usuario registrado correctamente. Por favor, verifica tu correo electrónico para iniciar sesión.',
+                message: t(req, 'auth:registerSuccessVerify'),
                 requiresVerification: true,
-                data: { user: newUser },
+                data: { user: toPublicUser(newUser, [], []) },
             });
         }
 
-        // Sin verificación: misma sesión que un login exitoso
         const token = generateAccessToken(newUser, [], []);
 
         return sendAuthSuccess(res, {
             statusCode: 201,
-            message: 'Usuario registrado correctamente',
-            user: { ...newUser, roles: [], permissions: [] },
+            message: t(req, 'auth:registerSuccess'),
+            user: toPublicUser(newUser, [], []),
             token,
         });
     } catch (error) {
         console.error('Error en registro:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -79,18 +100,18 @@ const verifyEmail = async (req, res) => {
         const { token } = req.query;
 
         if (!token) {
-            return res.status(400).json({ status: 'fail', message: 'Token de verificación no proporcionado' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'auth:verifyTokenInvalid') });
         }
 
         const user = await prisma.user.findFirst({
             where: {
                 verificationToken: token,
-                tokenExpiresAt: { gte: new Date() }
-            }
+                tokenExpiresAt: { gte: new Date() },
+            },
         });
 
         if (!user) {
-            return res.status(400).json({ status: 'fail', message: 'Token de verificación inválido o expirado' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'auth:verifyTokenInvalid') });
         }
 
         await prisma.user.update({
@@ -98,17 +119,17 @@ const verifyEmail = async (req, res) => {
             data: {
                 isVerified: true,
                 verificationToken: null,
-                tokenExpiresAt: null
-            }
+                tokenExpiresAt: null,
+            },
         });
 
         return res.status(200).json({
             status: 'success',
-            message: 'Correo verificado correctamente. Ya puedes iniciar sesión.'
+            message: t(req, 'auth:verifyEmailSuccess'),
         });
     } catch (error) {
         console.error('Error en verifyEmail:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -118,18 +139,18 @@ const login = async (req, res) => {
 
         const user = await prisma.user.findUnique({
             where: { email },
-            include: { 
-                roles: { 
-                    include: { 
-                        role: { 
-                            include: { 
-                                permissions: { 
-                                    include: { permission: true } 
-                                } 
-                            } 
-                        } 
-                    } 
-                } 
+            include: {
+                roles: {
+                    include: {
+                        role: {
+                            include: {
+                                permissions: {
+                                    include: { permission: true },
+                                },
+                            },
+                        },
+                    },
+                },
             },
         });
 
@@ -144,15 +165,17 @@ const login = async (req, res) => {
                     },
                 });
             }
-            return res.status(401).json({ status: 'fail', message: 'Credenciales inválidas o cuenta desactivada' });
+            return res.status(401).json({
+                status: 'fail',
+                message: t(req, 'auth:invalidCredentialsOrInactive'),
+            });
         }
 
-        // Validar si requiere verificación de correo y no la ha completado
         const isVerificationEnabled = process.env.MAIL_ENABLE_VERIFICATION === 'true';
         if (isVerificationEnabled && !user.isVerified) {
-            return res.status(403).json({ 
-                status: 'fail', 
-                message: 'Tu cuenta no está verificada. Por favor, revisa tu correo electrónico.' 
+            return res.status(403).json({
+                status: 'fail',
+                message: t(req, 'auth:accountNotVerified'),
             });
         }
 
@@ -166,11 +189,10 @@ const login = async (req, res) => {
                     details: JSON.stringify({ email, reason: 'Contraseña incorrecta' }),
                 },
             });
-            return res.status(401).json({ status: 'fail', message: 'Credenciales inválidas' });
+            return res.status(401).json({ status: 'fail', message: t(req, 'auth:invalidCredentials') });
         }
 
         const userRoles = user.roles.map((ur) => ur.role.name);
-
         const permissionsSet = new Set();
         user.roles.forEach((ur) => {
             if (ur.role && ur.role.permissions) {
@@ -197,20 +219,13 @@ const login = async (req, res) => {
         });
 
         return sendAuthSuccess(res, {
-            message: 'Inicio de sesión exitoso',
-            user: {
-                id: user.id,
-                email: user.email,
-                name: user.name,
-                avatarUrl: user.avatarUrl,
-                roles: userRoles,
-                permissions: userPermissions,
-            },
+            message: t(req, 'auth:loginSuccess'),
+            user: toPublicUser(user, userRoles, userPermissions),
             token,
         });
     } catch (error) {
         console.error('Error en login:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -224,19 +239,20 @@ const getMe = async (req, res) => {
                         role: {
                             include: {
                                 permissions: {
-                                    include: { permission: true }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+                                    include: { permission: true },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
         });
 
-        if (!user) return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+        if (!user) {
+            return res.status(404).json({ status: 'fail', message: t(req, 'common:userNotFound') });
+        }
 
         const userRoles = user.roles.map((ur) => ur.role.name);
-
         const permissionsSet = new Set();
         user.roles.forEach((ur) => {
             if (ur.role && ur.role.permissions) {
@@ -252,21 +268,13 @@ const getMe = async (req, res) => {
         return res.status(200).json({
             status: 'success',
             data: {
-                user: {
-                    id: user.id,
-                    email: user.email,
-                    name: user.name,
-                    avatarUrl: user.avatarUrl,
-                    roles: userRoles,
-                    permissions: userPermissions,
-                    createdAt: user.createdAt,
-                },
+                user: toPublicUser(user, userRoles, userPermissions),
                 features: getFeatureFlags(),
             },
         });
     } catch (error) {
         console.error('Error en getMe:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -284,10 +292,10 @@ const logout = async (req, res) => {
                 },
             });
         }
-        return res.status(200).json({ status: 'success', message: 'Sesión cerrada correctamente' });
+        return res.status(200).json({ status: 'success', message: t(req, 'auth:logoutSuccess') });
     } catch (error) {
         console.error('Error en logout:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -296,35 +304,33 @@ const forgotPassword = async (req, res) => {
         const { email } = req.body;
         const user = await prisma.user.findUnique({ where: { email } });
 
-        // Por seguridad, respondemos éxito aunque el usuario no exista para prevenir ataques de enumeración
         if (!user || !user.isActive) {
             return res.status(200).json({
                 status: 'success',
-                message: 'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.'
+                message: t(req, 'auth:forgotPasswordSent'),
             });
         }
 
         const resetToken = crypto.randomBytes(32).toString('hex');
-        const tokenExpiresAt = new Date(Date.now() + 60 * 60 * 1000); // Expira en 1 hora
+        const tokenExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
-        // Guardamos el token en los campos de reseteo (puedes adaptarlo a tus columnas de prisma)
         await prisma.user.update({
             where: { id: user.id },
             data: {
-                verificationToken: resetToken, // O resetPasswordToken
-                tokenExpiresAt: tokenExpiresAt // O resetPasswordExpires
-            }
+                verificationToken: resetToken,
+                tokenExpiresAt,
+            },
         });
 
-        await sendPasswordResetEmail(user.email, resetToken, user.name);
+        await sendPasswordResetEmail(user.email, resetToken, user.name, user.locale);
 
         return res.status(200).json({
             status: 'success',
-            message: 'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.'
+            message: t(req, 'auth:forgotPasswordSent'),
         });
     } catch (error) {
         console.error('Error en forgotPassword:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -333,18 +339,18 @@ const resetPassword = async (req, res) => {
         const { token, newPassword } = req.body;
 
         if (!token || !newPassword) {
-            return res.status(400).json({ status: 'fail', message: 'Token y nueva contraseña requeridos' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'auth:resetTokenInvalid') });
         }
 
         const user = await prisma.user.findFirst({
             where: {
                 verificationToken: token,
-                tokenExpiresAt: { gte: new Date() }
-            }
+                tokenExpiresAt: { gte: new Date() },
+            },
         });
 
         if (!user) {
-            return res.status(400).json({ status: 'fail', message: 'Token inválido o expirado' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'auth:resetTokenInvalid') });
         }
 
         const salt = await bcrypt.genSalt(10);
@@ -356,17 +362,17 @@ const resetPassword = async (req, res) => {
                 password: passwordHash,
                 verificationToken: null,
                 tokenExpiresAt: null,
-                isVerified: true // Aseguramos que quede verificado al cambiar contraseña
-            }
+                isVerified: true,
+            },
         });
 
         return res.status(200).json({
             status: 'success',
-            message: 'Contraseña actualizada correctamente. Ya puedes iniciar sesión.'
+            message: t(req, 'auth:resetPasswordSuccess'),
         });
     } catch (error) {
         console.error('Error en resetPassword:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 

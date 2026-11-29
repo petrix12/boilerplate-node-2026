@@ -4,20 +4,20 @@ const bcrypt = require('bcryptjs');
 const { generateAccessToken } = require('../utils/authSession.util');
 
 const facebookAuthService = {
-    async authenticateWithFacebook(accessToken) {
+    async authenticateWithFacebook(accessToken, locale = 'es') {
         // Validar el token y obtener datos del usuario desde la Graph API de Facebook
         // Pedimos los campos id, name, email y picture
         const response = await fetch(`https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${accessToken}`);
         
         if (!response.ok) {
-            throw new Error('Token de Facebook inválido o expirado');
+            throw new Error('auth:facebookInvalidToken');
         }
 
         const facebookData = await response.json();
         const { email, name, picture } = facebookData;
 
         if (!email) {
-            throw new Error('La cuenta de Facebook no proporcionó un correo electrónico (es necesario para registrarse)');
+            throw new Error('auth:facebookNoEmail');
         }
 
         const avatarUrl = picture?.data?.url || null;
@@ -52,6 +52,7 @@ const facebookAuthService = {
                     name: name || 'Usuario de Facebook',
                     password: randomPassword,
                     avatarUrl: avatarUrl,
+                    locale,
                     roles: userRole ? { create: { roleId: userRole.id } } : undefined
                 },
                 include: {
@@ -69,7 +70,7 @@ const facebookAuthService = {
         }
 
         if (!user.isActive) {
-            throw new Error('La cuenta de usuario está desactivada');
+            throw new Error('auth:accountDisabled');
         }
 
         // Extraer roles y permisos para el JWT
@@ -91,6 +92,7 @@ const facebookAuthService = {
                 email: user.email,
                 name: user.name,
                 avatarUrl: user.avatarUrl,
+                locale: user.locale || locale,
                 roles: userRoles,
                 permissions: userPermissions
             },

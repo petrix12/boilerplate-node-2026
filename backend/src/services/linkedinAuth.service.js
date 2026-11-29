@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs');
 const { generateAccessToken } = require('../utils/authSession.util');
 
 const linkedinAuthService = {
-    async authenticateWithLinkedin(code) {
+    async authenticateWithLinkedin(code, locale = 'es') {
         // 1. Intercambiar el 'code' por el 'access_token' de LinkedIn
         const frontendUrl = process.env.FRONTEND_URL;
         
@@ -24,7 +24,7 @@ const linkedinAuthService = {
         });
 
         if (!tokenResponse.ok) {
-            throw new Error('No se pudo obtener el token de acceso de LinkedIn. Código inválido o expirado.');
+            throw new Error('auth:linkedinTokenExchangeFailed');
         }
 
         const tokenData = await tokenResponse.json();
@@ -42,14 +42,14 @@ const linkedinAuthService = {
         });
 
         if (!response.ok) {
-            throw new Error('Token de LinkedIn inválido o expirado al consultar el perfil');
+            throw new Error('auth:linkedinInvalidToken');
         }
 
         const linkedinData = await response.json();
         const { email, name, picture } = linkedinData;
 
         if (!email) {
-            throw new Error('La cuenta de LinkedIn no proporcionó un correo electrónico');
+            throw new Error('auth:linkedinNoEmail');
         }
 
         // 3. Lógica de búsqueda / creación de usuario (mantén tu código de Prisma tal cual)
@@ -81,6 +81,7 @@ const linkedinAuthService = {
                     name: name || 'Usuario de LinkedIn',
                     password: randomPassword,
                     avatarUrl: picture || null,
+                    locale,
                     roles: userRole ? { create: { roleId: userRole.id } } : undefined
                 },
                 include: {
@@ -98,7 +99,7 @@ const linkedinAuthService = {
         }
 
         if (!user.isActive) {
-            throw new Error('La cuenta de usuario está desactivada');
+            throw new Error('auth:accountDisabled');
         }
 
         const userRoles = user.roles.map(ur => ur.role.name);
@@ -119,6 +120,7 @@ const linkedinAuthService = {
                 email: user.email,
                 name: user.name,
                 avatarUrl: user.avatarUrl,
+                locale: user.locale || locale,
                 roles: userRoles,
                 permissions: userPermissions
             },

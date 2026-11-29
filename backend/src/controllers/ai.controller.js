@@ -1,4 +1,5 @@
 const aiService = require('../services/ai.service');
+const { t } = require('../i18n');
 
 const aiController = {
     /**
@@ -16,7 +17,7 @@ const aiController = {
             console.error('Error al generar diagnóstico del sistema:', error);
             return res.status(500).json({
                 status: 'error',
-                message: error.message || 'Error interno al generar el diagnóstico de IA',
+                message: error.message || t(req, 'misc:aiDiagnosticFailed'),
             });
         }
     },
@@ -31,7 +32,7 @@ const aiController = {
             if (!message || typeof message !== 'string' || message.trim() === '') {
                 return res.status(400).json({
                     status: 'error',
-                    message: 'El campo "message" es obligatorio y debe ser un texto válido.',
+                    message: t(req, 'misc:aiMessageRequired'),
                 });
             }
 
@@ -47,7 +48,7 @@ const aiController = {
             console.error('Error en el chat de IA del boilerplate:', error);
             return res.status(500).json({
                 status: 'error',
-                message: error.message || 'Error interno al procesar la consulta con la IA',
+                message: error.message || t(req, 'misc:aiChatQueryFailed'),
             });
         }
     },

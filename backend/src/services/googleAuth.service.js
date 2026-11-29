@@ -4,11 +4,11 @@ const bcrypt = require('bcryptjs');
 const { generateAccessToken } = require('../utils/authSession.util');
 
 const googleAuthService = {
-    async authenticateWithGoogle(idToken) {
+    async authenticateWithGoogle(idToken, locale = 'es') {
         // Validar el token directamente con Google
         const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${idToken}`);
         if (!response.ok) {
-            throw new Error('Token de Google inválido o expirado');
+            throw new Error('auth:googleInvalidToken');
         }
 
         const googleData = await response.json();
@@ -16,11 +16,11 @@ const googleAuthService = {
 
         // Validar que el token corresponda a nuestro Client ID
         if (aud !== process.env.SOCIAL_GOOGLE_CLIENT_ID) {
-            throw new Error('El token de Google no pertenece a esta aplicación');
+            throw new Error('auth:googleWrongAudience');
         }
 
         if (!email) {
-            throw new Error('La cuenta de Google no proporcionó un correo electrónico');
+            throw new Error('auth:googleNoEmail');
         }
 
         // Buscar si el usuario ya existe en la base de datos
@@ -53,6 +53,7 @@ const googleAuthService = {
                     name: name || 'Usuario de Google',
                     password: randomPassword,
                     avatarUrl: picture || null,
+                    locale,
                     roles: userRole ? { create: { roleId: userRole.id } } : undefined
                 },
                 include: {
@@ -70,7 +71,7 @@ const googleAuthService = {
         }
 
         if (!user.isActive) {
-            throw new Error('La cuenta de usuario está desactivada');
+            throw new Error('auth:accountDisabled');
         }
 
         // Extraer roles y permisos para el JWT
@@ -92,6 +93,7 @@ const googleAuthService = {
                 email: user.email,
                 name: user.name,
                 avatarUrl: user.avatarUrl,
+                locale: user.locale || locale,
                 roles: userRoles,
                 permissions: userPermissions
             },

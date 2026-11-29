@@ -1,4 +1,5 @@
 const prisma = require('../config/prisma');
+const { t } = require('../i18n');
 
 const getAuditLogs = async (req, res) => {
     try {
@@ -92,7 +93,10 @@ const getAuditLogs = async (req, res) => {
         });
     } catch (error) {
         console.error('Error al obtener audit logs:', error);
-        return res.status(500).json({ message: 'Error interno del servidor' });
+        return res.status(500).json({
+            status: 'error',
+            message: t(req, 'common:internalError'),
+        });
     }
 };
 

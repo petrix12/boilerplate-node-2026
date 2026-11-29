@@ -3,6 +3,8 @@ const path = require('path');
 const { PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const { s3Client, ensureBucketExists } = require('../config/s3');
 const prisma = require('../config/prisma');
+const { t } = require('../i18n');
+const { normalizeLocale, SUPPORTED_LOCALES } = require('../utils/locale.util');
 
 // Helper interno para S3
 const deleteExistingS3File = async (publicUrl) => {
@@ -22,7 +24,7 @@ const deleteExistingS3File = async (publicUrl) => {
 // Helper genérico para procesar la subida de un avatar por userId
 const processAvatarUpload = async (userId, file) => {
     const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return { error: 'Usuario no encontrado', statusCode: 404 };
+    if (!user) return { errorKey: 'common:userNotFound', statusCode: 404 };
 
     const bucketName = process.env.S3_BUCKET_NAME || 'app-uploads';
     await ensureBucketExists(bucketName);
@@ -53,7 +55,7 @@ const processAvatarUpload = async (userId, file) => {
 // Helper genérico para eliminar un avatar por userId
 const processAvatarDelete = async (userId) => {
     const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return { error: 'Usuario no encontrado', statusCode: 404 };
+    if (!user) return { errorKey: 'common:userNotFound', statusCode: 404 };
 
     if (user.avatarUrl) await deleteExistingS3File(user.avatarUrl);
 
@@ -122,7 +124,7 @@ const getUsers = async (req, res) => {
         });
     } catch (error) {
         console.error('Error al obtener usuarios:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -133,12 +135,12 @@ const createUser = async (req, res) => {
 
         const existingUser = await prisma.user.findUnique({ where: { email } });
         if (existingUser) {
-            return res.status(400).json({ status: 'fail', message: 'El correo electrónico ya existe' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'users:emailExists') });
         }
 
         const roleObj = await prisma.role.findUnique({ where: { name: role } });
         if (!roleObj) {
-            return res.status(400).json({ status: 'fail', message: `El rol ${role} no existe` });
+            return res.status(400).json({ status: 'fail', message: t(req, 'users:roleNotFound', { role }) });
         }
 
         const salt = await bcrypt.genSalt(10);
@@ -157,7 +159,7 @@ const createUser = async (req, res) => {
         return res.status(201).json({ status: 'success', data: { user: newUser } });
     } catch (error) {
         console.error('Error al crear usuario:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -169,13 +171,13 @@ const updateUser = async (req, res) => {
 
         const existingUser = await prisma.user.findUnique({ where: { id } });
         if (!existingUser) {
-            return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+            return res.status(404).json({ status: 'fail', message: t(req, 'users:notFound') });
         }
 
         if (email && email !== existingUser.email) {
             const emailTaken = await prisma.user.findUnique({ where: { email } });
             if (emailTaken) {
-                return res.status(400).json({ status: 'fail', message: 'El correo electrónico ya está en uso' });
+                return res.status(400).json({ status: 'fail', message: t(req, 'users:emailInUse') });
             }
         }
 
@@ -213,12 +215,12 @@ const updateUser = async (req, res) => {
 
         return res.status(200).json({
             status: 'success',
-            message: 'Usuario actualizado correctamente',
+            message: t(req, 'users:updated'),
             data: { user: { ...updatedUser, roles: updatedUser.roles.map((r) => r.role.name) } },
         });
     } catch (error) {
         console.error('Error al actualizar usuario:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -236,10 +238,10 @@ const updateUserRoles = async (req, res) => {
             await prisma.userRole.createMany({ data: userRolesData });
         }
 
-        return res.status(200).json({ status: 'success', message: 'Roles actualizados correctamente' });
+        return res.status(200).json({ status: 'success', message: t(req, 'users:rolesUpdated') });
     } catch (error) {
         console.error('Error al actualizar roles de usuario:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -248,16 +250,16 @@ const deleteUser = async (req, res) => {
     try {
         const { id } = req.params;
         if (req.user.id === id) {
-            return res.status(400).json({ status: 'fail', message: 'No puedes eliminar tu propia cuenta' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'users:cannotDeleteSelf') });
         }
 
         await prisma.userRole.deleteMany({ where: { userId: id } });
         await prisma.user.delete({ where: { id } });
 
-        return res.status(200).json({ status: 'success', message: 'Usuario eliminado correctamente' });
+        return res.status(200).json({ status: 'success', message: t(req, 'users:deleted') });
     } catch (error) {
         console.error('Error al eliminar usuario:', error);
-        return res.status(500).json({ status: 'error', message: 'Error al eliminar el usuario' });
+        return res.status(500).json({ status: 'error', message: t(req, 'users:deleteError') });
     }
 };
 
@@ -265,21 +267,29 @@ const deleteUser = async (req, res) => {
 const updateProfile = async (req, res) => {
     try {
         const userId = req.user.id;
-        const { name, currentPassword, newPassword } = req.body;
+        const { name, currentPassword, newPassword, locale } = req.body;
 
         const user = await prisma.user.findUnique({ where: { id: userId } });
-        if (!user) return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+        if (!user) return res.status(404).json({ status: 'fail', message: t(req, 'common:userNotFound') });
 
         const updateData = {};
         if (name && name.trim() !== '') updateData.name = name.trim();
 
+        if (locale !== undefined) {
+            const nextLocale = normalizeLocale(locale, '');
+            if (!SUPPORTED_LOCALES.includes(nextLocale)) {
+                return res.status(400).json({ status: 'fail', message: t(req, 'users:localeInvalid') });
+            }
+            updateData.locale = nextLocale;
+        }
+
         if (newPassword) {
             if (!currentPassword) {
-                return res.status(400).json({ status: 'fail', message: 'Debes proporcionar la contraseña actual.' });
+                return res.status(400).json({ status: 'fail', message: t(req, 'users:currentPasswordRequired') });
             }
             const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
             if (!isPasswordValid) {
-                return res.status(400).json({ status: 'fail', message: 'La contraseña actual es incorrecta.' });
+                return res.status(400).json({ status: 'fail', message: t(req, 'users:currentPasswordInvalid') });
             }
             updateData.password = await bcrypt.hash(newPassword, 10);
         }
@@ -287,13 +297,17 @@ const updateProfile = async (req, res) => {
         const updatedUser = await prisma.user.update({
             where: { id: userId },
             data: updateData,
-            select: { id: true, name: true, email: true, avatarUrl: true, createdAt: true },
+            select: { id: true, name: true, email: true, avatarUrl: true, locale: true, createdAt: true },
         });
 
-        return res.status(200).json({ status: 'success', message: 'Perfil actualizado correctamente', data: { user: updatedUser } });
+        return res.status(200).json({
+            status: 'success',
+            message: t(req, 'users:profileUpdated'),
+            data: { user: updatedUser },
+        });
     } catch (error) {
         console.error('Error en updateProfile:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -301,10 +315,10 @@ const updateProfile = async (req, res) => {
 const uploadAvatar = async (req, res) => {
     try {
         const userId = req.user.id;
-        if (!req.file) return res.status(400).json({ status: 'fail', message: 'No se ha adjuntado ninguna imagen' });
+        if (!req.file) return res.status(400).json({ status: 'fail', message: t(req, 'users:avatarMissing') });
 
         const user = await prisma.user.findUnique({ where: { id: userId } });
-        if (!user) return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+        if (!user) return res.status(404).json({ status: 'fail', message: t(req, 'common:userNotFound') });
 
         const bucketName = process.env.S3_BUCKET_NAME || 'app-uploads';
         await ensureBucketExists(bucketName);
@@ -329,10 +343,10 @@ const uploadAvatar = async (req, res) => {
             select: { id: true, name: true, email: true, avatarUrl: true, createdAt: true },
         });
 
-        return res.status(200).json({ status: 'success', message: 'Avatar actualizado', data: { user: updatedUser } });
+        return res.status(200).json({ status: 'success', message: t(req, 'users:avatarUploaded'), data: { user: updatedUser } });
     } catch (error) {
         console.error('Error en uploadAvatar:', error);
-        return res.status(500).json({ status: 'error', message: 'Error al procesar la imagen' });
+        return res.status(500).json({ status: 'error', message: t(req, 'users:avatarProcessError') });
     }
 };
 
@@ -341,7 +355,7 @@ const deleteAvatar = async (req, res) => {
     try {
         const userId = req.user.id;
         const user = await prisma.user.findUnique({ where: { id: userId } });
-        if (!user) return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+        if (!user) return res.status(404).json({ status: 'fail', message: t(req, 'common:userNotFound') });
 
         if (user.avatarUrl) await deleteExistingS3File(user.avatarUrl);
 
@@ -351,10 +365,10 @@ const deleteAvatar = async (req, res) => {
             select: { id: true, name: true, email: true, avatarUrl: true, createdAt: true },
         });
 
-        return res.status(200).json({ status: 'success', message: 'Avatar eliminado', data: { user: updatedUser } });
+        return res.status(200).json({ status: 'success', message: t(req, 'users:avatarDeleted'), data: { user: updatedUser } });
     } catch (error) {
         console.error('Error en deleteAvatar:', error);
-        return res.status(500).json({ status: 'error', message: 'Error al eliminar el avatar' });
+        return res.status(500).json({ status: 'error', message: t(req, 'users:avatarDeleteError') });
     }
 };
 
@@ -362,15 +376,17 @@ const deleteAvatar = async (req, res) => {
 const uploadUserAvatarById = async (req, res) => {
     try {
         const { id } = req.params;
-        if (!req.file) return res.status(400).json({ status: 'fail', message: 'No se ha adjuntado ninguna imagen' });
+        if (!req.file) return res.status(400).json({ status: 'fail', message: t(req, 'users:avatarMissing') });
 
         const result = await processAvatarUpload(id, req.file);
-        if (result.error) return res.status(result.statusCode).json({ status: 'fail', message: result.error });
+        if (result.errorKey) {
+            return res.status(result.statusCode).json({ status: 'fail', message: t(req, result.errorKey) });
+        }
 
-        return res.status(200).json({ status: 'success', message: 'Avatar de usuario actualizado', data: { user: result.user } });
+        return res.status(200).json({ status: 'success', message: t(req, 'users:adminAvatarUploaded'), data: { user: result.user } });
     } catch (error) {
         console.error('Error en uploadUserAvatarById:', error);
-        return res.status(500).json({ status: 'error', message: 'Error al procesar la imagen' });
+        return res.status(500).json({ status: 'error', message: t(req, 'users:avatarProcessError') });
     }
 };
 
@@ -379,12 +395,14 @@ const deleteUserAvatarById = async (req, res) => {
     try {
         const { id } = req.params;
         const result = await processAvatarDelete(id);
-        if (result.error) return res.status(result.statusCode).json({ status: 'fail', message: result.error });
+        if (result.errorKey) {
+            return res.status(result.statusCode).json({ status: 'fail', message: t(req, result.errorKey) });
+        }
 
-        return res.status(200).json({ status: 'success', message: 'Avatar de usuario eliminado', data: { user: result.user } });
+        return res.status(200).json({ status: 'success', message: t(req, 'users:adminAvatarDeleted'), data: { user: result.user } });
     } catch (error) {
         console.error('Error en deleteUserAvatarById:', error);
-        return res.status(500).json({ status: 'error', message: 'Error al eliminar el avatar' });
+        return res.status(500).json({ status: 'error', message: t(req, 'users:avatarDeleteError') });
     }
 };
 

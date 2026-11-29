@@ -2,16 +2,19 @@
 const facebookAuthService = require('../services/facebookAuth.service');
 const { getClientIp } = require('../utils/request.utils');
 const { sendAuthSuccess } = require('../utils/authSession.util');
+const { t } = require('../i18n');
+const { normalizeLocale } = require('../utils/locale.util');
 const prisma = require('../config/prisma');
 
 const facebookLogin = async (req, res) => {
     try {
         const { accessToken } = req.body;
         if (!accessToken) {
-            return res.status(400).json({ status: 'fail', message: 'El accessToken de Facebook es obligatorio' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'auth:facebookRequired') });
         }
 
-        const result = await facebookAuthService.authenticateWithFacebook(accessToken);
+        const locale = normalizeLocale(req.language || req.headers['accept-language']);
+        const result = await facebookAuthService.authenticateWithFacebook(accessToken, locale);
 
         await prisma.auditLog.create({
             data: {
@@ -25,17 +28,15 @@ const facebookLogin = async (req, res) => {
         });
 
         return sendAuthSuccess(res, {
-            message: 'Inicio de sesión con Facebook exitoso',
+            message: t(req, 'auth:facebookSuccess'),
             user: result.user,
             token: result.token,
             isNewUser: result.isNewUser,
         });
     } catch (error) {
         console.error('Error en facebookLogin:', error.message);
-        return res.status(401).json({
-            status: 'fail',
-            message: error.message || 'Error al autenticar con Facebook',
-        });
+        const key = error.message?.startsWith('auth:') ? error.message : 'auth:facebookError';
+        return res.status(401).json({ status: 'fail', message: t(req, key) });
     }
 };
 

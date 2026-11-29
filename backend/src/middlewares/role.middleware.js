@@ -1,9 +1,11 @@
+const { t } = require('../i18n');
+
 const requireRoles = (...allowedRoles) => {
     return (req, res, next) => {
         if (!req.user || !req.user.roles) {
             return res.status(403).json({
                 status: 'fail',
-                message: 'Acceso denegado: Usuario sin información de roles',
+                message: t(req, 'misc:rolesContextMissing'),
             });
         }
 
@@ -12,7 +14,7 @@ const requireRoles = (...allowedRoles) => {
         if (!hasRole) {
             return res.status(403).json({
                 status: 'fail',
-                message: 'No tienes los permisos necesarios para realizar esta acción',
+                message: t(req, 'common:forbidden'),
             });
         }
 

@@ -3,6 +3,7 @@ const { s3Client, ensureBucketExists } = require('../config/s3');
 const prisma = require('../config/prisma');
 const bcrypt = require('bcryptjs');
 const path = require('path');
+const { t } = require('../i18n');
 
 /**
  * Helper para eliminar una imagen existente en S3 dada su URL pública
@@ -40,13 +41,13 @@ const uploadAvatar = async (req, res) => {
         if (!req.file) {
             return res.status(400).json({
                 status: 'fail',
-                message: 'No se ha adjuntado ningún archivo de imagen',
+                message: t(req, 'users:avatarMissing'),
             });
         }
 
         const user = await prisma.user.findUnique({ where: { id: userId } });
         if (!user) {
-            return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+            return res.status(404).json({ status: 'fail', message: t(req, 'common:userNotFound') });
         }
 
         const bucketName = process.env.S3_BUCKET_NAME || 'app-uploads';
@@ -80,14 +81,14 @@ const uploadAvatar = async (req, res) => {
 
         return res.status(200).json({
             status: 'success',
-            message: 'Imagen de perfil actualizada correctamente',
+            message: t(req, 'users:avatarUploaded'),
             data: { user: updatedUser },
         });
     } catch (error) {
         console.error('🔥 Error en uploadAvatar / S3:', error);
         return res.status(500).json({
             status: 'error',
-            message: 'Error interno del servidor al procesar la imagen',
+            message: t(req, 'users:avatarProcessError'),
         });
     }
 };
@@ -101,7 +102,7 @@ const deleteAvatar = async (req, res) => {
         const user = await prisma.user.findUnique({ where: { id: userId } });
 
         if (!user) {
-            return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+            return res.status(404).json({ status: 'fail', message: t(req, 'common:userNotFound') });
         }
 
         if (user.avatarUrl) {
@@ -116,14 +117,14 @@ const deleteAvatar = async (req, res) => {
 
         return res.status(200).json({
             status: 'success',
-            message: 'Imagen de perfil eliminada correctamente',
+            message: t(req, 'users:avatarDeleted'),
             data: { user: updatedUser },
         });
     } catch (error) {
         console.error('🔥 Error en deleteAvatar / S3:', error);
         return res.status(500).json({
             status: 'error',
-            message: 'Error interno del servidor al eliminar la imagen',
+            message: t(req, 'users:avatarDeleteError'),
         });
     }
 };
@@ -136,7 +137,7 @@ const updateProfile = async (req, res) => {
         // Buscar usuario actual
         const user = await prisma.user.findUnique({ where: { id: userId } });
         if (!user) {
-            return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+            return res.status(404).json({ status: 'fail', message: t(req, 'common:userNotFound') });
         }
 
         const updateData = {};
@@ -151,7 +152,7 @@ const updateProfile = async (req, res) => {
             if (!currentPassword) {
                 return res.status(400).json({
                     status: 'fail',
-                    message: 'Debes proporcionar la contraseña actual para establecer una nueva.'
+                    message: t(req, 'users:currentPasswordRequired'),
                 });
             }
 
@@ -160,7 +161,7 @@ const updateProfile = async (req, res) => {
             if (!isPasswordValid) {
                 return res.status(400).json({
                     status: 'fail',
-                    message: 'La contraseña actual es incorrecta.'
+                    message: t(req, 'users:currentPasswordInvalid'),
                 });
             }
 
@@ -183,14 +184,14 @@ const updateProfile = async (req, res) => {
 
         return res.status(200).json({
             status: 'success',
-            message: 'Perfil actualizado correctamente',
+            message: t(req, 'users:profileUpdated'),
             data: { user: updatedUser }
         });
     } catch (error) {
         console.error('Error en updateProfile:', error);
         return res.status(500).json({
             status: 'error',
-            message: 'Error interno del servidor al actualizar el perfil'
+            message: t(req, 'users:profileUpdateError'),
         });
     }
 };

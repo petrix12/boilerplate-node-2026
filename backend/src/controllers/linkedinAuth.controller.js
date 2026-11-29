@@ -2,20 +2,22 @@
 const linkedinAuthService = require('../services/linkedinAuth.service');
 const { getClientIp } = require('../utils/request.utils');
 const { sendAuthSuccess } = require('../utils/authSession.util');
+const { t } = require('../i18n');
+const { normalizeLocale } = require('../utils/locale.util');
 const prisma = require('../config/prisma');
 
 const linkedinLogin = async (req, res) => {
     try {
-        // Preferimos `code` (OAuth authorization code). Se acepta `accessToken` por compatibilidad.
         const code = req.body.code || req.body.accessToken;
         if (!code) {
             return res.status(400).json({
                 status: 'fail',
-                message: 'El código de autorización de LinkedIn es obligatorio',
+                message: t(req, 'auth:linkedinRequired'),
             });
         }
 
-        const result = await linkedinAuthService.authenticateWithLinkedin(code);
+        const locale = normalizeLocale(req.language || req.headers['accept-language']);
+        const result = await linkedinAuthService.authenticateWithLinkedin(code, locale);
 
         await prisma.auditLog.create({
             data: {
@@ -29,17 +31,15 @@ const linkedinLogin = async (req, res) => {
         });
 
         return sendAuthSuccess(res, {
-            message: 'Inicio de sesión con LinkedIn exitoso',
+            message: t(req, 'auth:linkedinSuccess'),
             user: result.user,
             token: result.token,
             isNewUser: result.isNewUser,
         });
     } catch (error) {
         console.error('Error en linkedinLogin:', error.message);
-        return res.status(401).json({
-            status: 'fail',
-            message: error.message || 'Error al autenticar con LinkedIn',
-        });
+        const key = error.message?.startsWith('auth:') ? error.message : 'auth:linkedinError';
+        return res.status(401).json({ status: 'fail', message: t(req, key) });
     }
 };
 

@@ -2,6 +2,8 @@
 const instagramAuthService = require('../services/instagramAuth.service');
 const { getClientIp } = require('../utils/request.utils');
 const { sendAuthSuccess } = require('../utils/authSession.util');
+const { t } = require('../i18n');
+const { normalizeLocale } = require('../utils/locale.util');
 const prisma = require('../config/prisma');
 
 const instagramLogin = async (req, res) => {
@@ -11,11 +13,12 @@ const instagramLogin = async (req, res) => {
         if (!accessToken) {
             return res.status(400).json({
                 status: 'fail',
-                message: 'El token de acceso de Instagram es obligatorio',
+                message: t(req, 'auth:instagramRequired'),
             });
         }
 
-        const result = await instagramAuthService.authenticateWithInstagram(accessToken);
+        const locale = normalizeLocale(req.language || req.headers['accept-language']);
+        const result = await instagramAuthService.authenticateWithInstagram(accessToken, locale);
 
         await prisma.auditLog.create({
             data: {
@@ -29,17 +32,15 @@ const instagramLogin = async (req, res) => {
         });
 
         return sendAuthSuccess(res, {
-            message: 'Inicio de sesión con Instagram exitoso',
+            message: t(req, 'auth:instagramSuccess'),
             user: result.user,
             token: result.token,
             isNewUser: result.isNewUser,
         });
     } catch (error) {
         console.error('Error en instagramLogin:', error.message);
-        return res.status(401).json({
-            status: 'fail',
-            message: error.message || 'Error al autenticar con Instagram',
-        });
+        const key = error.message?.startsWith('auth:') ? error.message : 'auth:instagramError';
+        return res.status(401).json({ status: 'fail', message: t(req, key) });
     }
 };
 

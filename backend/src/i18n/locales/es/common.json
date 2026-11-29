@@ -1,0 +1,11 @@
+{
+  "health": "API Boilerplate-Node-2026 operativa",
+  "internalError": "Error interno del servidor",
+  "unexpectedError": "Ha ocurrido un error inesperado en el servidor.",
+  "notFound": "Recurso no encontrado",
+  "unauthorized": "No autenticado. Token requerido.",
+  "forbidden": "No tienes permisos para realizar esta acción.",
+  "invalidToken": "Token inválido o expirado.",
+  "userNotFound": "Usuario no encontrado",
+  "validationFailed": "Error de validación"
+}

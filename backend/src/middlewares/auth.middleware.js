@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const prisma = require('../config/prisma');
 const { auditStorage } = require('./auditContext.middleware');
+const { t } = require('../i18n');
 
 // 1. Verificar si la petición incluye un Token JWT válido y poblar el contexto de auditoría
 const authenticateJWT = (req, res, next) => {
@@ -9,7 +10,7 @@ const authenticateJWT = (req, res, next) => {
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
         return res.status(401).json({
             status: 'fail',
-            message: 'Acceso no autorizado. Debe proporcionar un Token Bearer',
+            message: t(req, 'common:unauthorized'),
         });
     }
 
@@ -29,7 +30,7 @@ const authenticateJWT = (req, res, next) => {
     } catch (error) {
         return res.status(403).json({
             status: 'fail',
-            message: 'Token inválido o expirado',
+            message: t(req, 'common:invalidToken'),
         });
     }
 };
@@ -40,7 +41,7 @@ const authorizeRoles = (...allowedRoles) => {
         if (!req.user || !req.user.roles) {
             return res.status(403).json({
                 status: 'fail',
-                message: 'Acceso denegado. Sin roles asignados',
+                message: t(req, 'common:forbidden'),
             });
         }
 
@@ -49,7 +50,7 @@ const authorizeRoles = (...allowedRoles) => {
         if (!hasRole) {
             return res.status(403).json({
                 status: 'fail',
-                message: 'No tienes los permisos requeridos para ejecutar esta acción',
+                message: t(req, 'common:forbidden'),
             });
         }
 
@@ -82,7 +83,7 @@ const checkPermission = (requiredPermission) => {
             });
 
             if (!userWithRoles) {
-                return res.status(401).json({ status: 'fail', message: 'Usuario no autenticado' });
+                return res.status(401).json({ status: 'fail', message: t(req, 'common:unauthorized') });
             }
 
             // Extraer nombres de roles
@@ -104,14 +105,14 @@ const checkPermission = (requiredPermission) => {
             if (!userPermissions.has(requiredPermission)) {
                 return res.status(403).json({
                     status: 'fail',
-                    message: `No tienes el permiso necesario (${requiredPermission}) para realizar esta acción`,
+                    message: t(req, 'common:forbidden'),
                 });
             }
 
             next();
         } catch (error) {
             console.error('Error en verificación de permisos:', error);
-            return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+            return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
         }
     };
 };

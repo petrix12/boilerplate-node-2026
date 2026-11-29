@@ -1,0 +1,10 @@
+{
+  "verifySubject": "Verify your email address",
+  "verifyGreeting": "Hello {{name}},",
+  "verifyBody": "Thanks for signing up. Click the button below to verify your email.",
+  "verifyCta": "Verify email",
+  "resetSubject": "Reset your password",
+  "resetGreeting": "Hello {{name}},",
+  "resetBody": "We received a request to reset your password. If this wasn't you, ignore this message.",
+  "resetCta": "Reset password"
+}

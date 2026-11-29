@@ -81,41 +81,47 @@ const dispatchEmail = async (toEmail, userName, subject, htmlContent, config) =>
     }
 };
 
-const sendVerificationEmail = async (toEmail, token, userName = 'Usuario') => {
+const sendVerificationEmail = async (toEmail, token, userName = 'Usuario', locale = 'es') => {
     if (process.env.MAIL_ENABLE_VERIFICATION !== 'true') return;
 
+    const { t } = require('../i18n');
+    const { normalizeLocale } = require('../utils/locale.util');
+    const lng = normalizeLocale(locale);
     const config = getEmailConfig();
     const verificationUrl = `${config.frontendUrl}/verify-email?token=${token}`;
-    const subject = `Verifica tu correo en ${config.appName}`;
+    const subject = `${t(null, 'email:verifySubject', { lng })} — ${config.appName}`;
 
     const htmlContent = renderTemplate({
         subject,
         appName: config.appName,
         logoUrl: config.logoUrl,
-        heading: `¡Bienvenido, ${userName}!`,
-        bodyText: `Nos alegra mucho que te hayas registrado. Para garantizar la seguridad de tu cuenta y completar el acceso, por favor confirma tu dirección de correo electrónico haciendo clic en el siguiente botón:`,
-        actionText: 'Verificar mi Correo',
+        heading: t(null, 'email:verifyGreeting', { lng, name: userName }),
+        bodyText: t(null, 'email:verifyBody', { lng }),
+        actionText: t(null, 'email:verifyCta', { lng }),
         actionUrl: verificationUrl,
-        securityNotice: `Si no solicitaste crear una cuenta en ${config.appName}, puedes ignorar este mensaje con total tranquilidad.`
+        securityNotice: t(null, 'email:verifyBody', { lng }),
     });
 
     await dispatchEmail(toEmail, userName, subject, htmlContent, config);
 };
 
-const sendPasswordResetEmail = async (toEmail, token, userName = 'Usuario') => {
+const sendPasswordResetEmail = async (toEmail, token, userName = 'Usuario', locale = 'es') => {
+    const { t } = require('../i18n');
+    const { normalizeLocale } = require('../utils/locale.util');
+    const lng = normalizeLocale(locale);
     const config = getEmailConfig();
     const resetUrl = `${config.frontendUrl}/reset-password?token=${token}`;
-    const subject = `Recupera tu contraseña en ${config.appName}`;
+    const subject = `${t(null, 'email:resetSubject', { lng })} — ${config.appName}`;
 
     const htmlContent = renderTemplate({
         subject,
         appName: config.appName,
         logoUrl: config.logoUrl,
-        heading: `Recuperación de contraseña`,
-        bodyText: `Hola <strong>${userName}</strong>,<br><br>Has solicitado restablecer tu contraseña. Haz clic en el siguiente botón para continuar con el proceso:`,
-        actionText: 'Restablecer Contraseña',
+        heading: t(null, 'email:resetSubject', { lng }),
+        bodyText: `${t(null, 'email:resetGreeting', { lng, name: userName })}<br><br>${t(null, 'email:resetBody', { lng })}`,
+        actionText: t(null, 'email:resetCta', { lng }),
         actionUrl: resetUrl,
-        securityNotice: `Si no solicitaste este cambio, puedes ignorar este correo de forma segura. Tu contraseña actual no sufrirá cambios.`
+        securityNotice: t(null, 'email:resetBody', { lng }),
     });
 
     await dispatchEmail(toEmail, userName, subject, htmlContent, config);

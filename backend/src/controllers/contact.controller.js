@@ -1,5 +1,6 @@
 /* src/controllers/contact.controller.js */
 const { sendContactEmail } = require('../services/email.service');
+const { t } = require('../i18n');
 
 const submitContactForm = async (req, res) => {
     try {
@@ -8,22 +9,21 @@ const submitContactForm = async (req, res) => {
         if (!name || !email || !message) {
             return res.status(400).json({
                 status: 'fail',
-                message: 'Todos los campos son obligatorios'
+                message: t(req, 'common:validationFailed'),
             });
         }
 
-        // Enviamos el correo al administrador/soporte utilizando el servicio centralizado
         await sendContactEmail(name, email, message);
 
         return res.status(200).json({
             status: 'success',
-            message: 'Mensaje enviado correctamente. Nos pondremos en contacto pronto.'
+            message: t(req, 'misc:contactSent'),
         });
     } catch (error) {
         console.error('Error en submitContactForm:', error);
         return res.status(500).json({
             status: 'error',
-            message: 'No se pudo enviar el mensaje. Inténtalo de más tarde.'
+            message: t(req, 'misc:contactFailed'),
         });
     }
 };

@@ -2,12 +2,13 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
-// Middleware para establecer el contexto de auditoría
 const { setAuditUser } = require('./middlewares/auditContext.middleware');
-// Middleware para manejo global de errores de sistema
 const { errorHandler } = require('./middlewares/error.middleware');
+const { initI18n, i18nMiddleware, t } = require('./i18n');
 
-// Rutas
+// Asegura i18n listo también cuando se importa la app desde tests
+initI18n().catch((err) => console.error('Error inicializando i18n:', err));
+
 const routes = require('./routes');
 
 const app = express();
@@ -37,6 +38,7 @@ app.use(cors({
 }));
 
 app.use(express.json());
+app.use(i18nMiddleware());
 
 // Contexto de auditoría global para envolver la petición HTTP
 app.use(setAuditUser);
@@ -50,7 +52,8 @@ app.get('/', (req, res) => {
 app.get('/api/v1/health', (req, res) => {
     res.status(200).json({
         status: 'success',
-        message: 'API Boilerplate-Node-2026 operativa',
+        message: t(req, 'common:health'),
+        locale: req.language,
         environment: process.env.APP_ENV,
         timestamp: new Date().toISOString(),
     });

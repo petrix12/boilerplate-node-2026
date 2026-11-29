@@ -1,9 +1,10 @@
 const { prismaRaw } = require('../config/prisma');
 const multer = require('multer');
+const { t } = require('../i18n');
 
 const errorHandler = async (err, req, res, next) => {
     let statusCode = err.statusCode || (res.statusCode !== 200 ? res.statusCode : 500);
-    let message = err.message || 'Error interno del servidor';
+    let message = err.message || t(req, 'common:internalError');
     let errorCode = null;
 
     // 1. Detección y normalización de errores de Multer
@@ -13,16 +14,16 @@ const errorHandler = async (err, req, res, next) => {
 
         switch (err.code) {
             case 'LIMIT_FILE_SIZE':
-                message = 'El archivo supera el tamaño máximo permitido (máx 2MB)';
+                message = t(req, 'misc:uploadTooLarge');
                 break;
             case 'LIMIT_UNEXPECTED_FILE':
-                message = `El campo '${err.field}' no es válido para la carga del archivo`;
+                message = t(req, 'misc:uploadFieldError');
                 break;
             case 'LIMIT_FILE_COUNT':
-                message = 'Has excedido el número máximo de archivos permitidos';
+                message = t(req, 'misc:uploadFieldError');
                 break;
             default:
-                message = `Error en la carga: ${err.message}`;
+                message = t(req, 'misc:uploadFieldError');
         }
     }
 
@@ -50,7 +51,7 @@ const errorHandler = async (err, req, res, next) => {
     // 3. Respuesta JSON al cliente
     const responsePayload = {
         status: statusCode >= 500 ? 'error' : 'fail',
-        message: statusCode === 500 ? 'Ha ocurrido un error inesperado en el servidor' : message
+        message: statusCode === 500 ? t(req, 'common:unexpectedError') : message
     };
 
     if (errorCode) {

@@ -4,12 +4,12 @@ const bcrypt = require('bcryptjs');
 const { generateAccessToken } = require('../utils/authSession.util');
 
 const instagramAuthService = {
-    async authenticateWithInstagram(accessToken) {
+    async authenticateWithInstagram(accessToken, locale = 'es') {
         // Consultar a la Graph API pidiendo también el email
         const response = await fetch(`https://graph.facebook.com/me?fields=id,name,email&access_token=${accessToken}`);
         
         if (!response.ok) {
-            throw new Error('Token de Instagram inválido o expirado');
+            throw new Error('auth:instagramInvalidToken');
         }
 
         const instagramData = await response.json();
@@ -52,6 +52,7 @@ const instagramAuthService = {
                     name,
                     password: randomPassword,
                     avatarUrl: null,
+                    locale,
                     roles: userRole ? { create: { roleId: userRole.id } } : undefined
                 },
                 include: {
@@ -69,7 +70,7 @@ const instagramAuthService = {
         }
 
         if (!user.isActive) {
-            throw new Error('La cuenta de usuario está desactivada');
+            throw new Error('auth:accountDisabled');
         }
 
         const userRoles = user.roles.map(ur => ur.role.name);
@@ -90,6 +91,7 @@ const instagramAuthService = {
                 email: user.email,
                 name: user.name,
                 avatarUrl: user.avatarUrl,
+                locale: user.locale || locale,
                 roles: userRoles,
                 permissions: userPermissions
             },

@@ -1,4 +1,5 @@
 const prisma = require('../config/prisma');
+const { t } = require('../i18n');
 
 // Listar todos los roles con sus permisos asignados
 const getRoles = async (req, res) => {
@@ -25,7 +26,7 @@ const getRoles = async (req, res) => {
         return res.status(200).json({ status: 'success', data: { roles: formattedRoles } });
     } catch (error) {
         console.error('Error al obtener roles:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -39,7 +40,7 @@ const getPermissions = async (req, res) => {
         return res.status(200).json({ status: 'success', data: { permissions } });
     } catch (error) {
         console.error('Error al obtener permisos:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -49,7 +50,7 @@ const createRole = async (req, res) => {
         const { name, description, permissions = [] } = req.body;
 
         if (!name || name.trim() === '') {
-            return res.status(400).json({ status: 'fail', message: 'El nombre del rol es obligatorio' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'misc:roleNameRequired') });
         }
 
         const formattedName = name.trim().toUpperCase();
@@ -57,7 +58,7 @@ const createRole = async (req, res) => {
         // Verificar unicidad
         const existingRole = await prisma.role.findUnique({ where: { name: formattedName } });
         if (existingRole) {
-            return res.status(400).json({ status: 'fail', message: 'El nombre del rol ya existe' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'misc:roleNameExists') });
         }
 
         // Buscar IDs de los permisos enviados
@@ -77,12 +78,12 @@ const createRole = async (req, res) => {
 
         return res.status(201).json({
             status: 'success',
-            message: 'Rol creado exitosamente',
+            message: t(req, 'misc:roleCreated'),
             data: { role: newRole }
         });
     } catch (error) {
         console.error('Error al crear rol:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -94,12 +95,12 @@ const updateRole = async (req, res) => {
 
         const existingRole = await prisma.role.findUnique({ where: { id } });
         if (!existingRole) {
-            return res.status(404).json({ status: 'fail', message: 'Rol no encontrado' });
+            return res.status(404).json({ status: 'fail', message: t(req, 'misc:roleNotFound') });
         }
 
         // Proteger el rol SUPER_ADMIN de cambios de nombre
         if (existingRole.name === 'SUPER_ADMIN' && name && name.toUpperCase() !== 'SUPER_ADMIN') {
-            return res.status(400).json({ status: 'fail', message: 'No se puede renombrar el rol SUPER_ADMIN' });
+            return res.status(400).json({ status: 'fail', message: t(req, 'misc:superAdminRenameForbidden') });
         }
 
         const formattedName = name ? name.trim().toUpperCase() : existingRole.name;
@@ -126,11 +127,11 @@ const updateRole = async (req, res) => {
 
         return res.status(200).json({
             status: 'success',
-            message: 'Rol actualizado correctamente'
+            message: t(req, 'misc:roleUpdated')
         });
     } catch (error) {
         console.error('Error al actualizar rol:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 
@@ -141,23 +142,23 @@ const deleteRole = async (req, res) => {
 
         const role = await prisma.role.findUnique({ where: { id } });
         if (!role) {
-            return res.status(404).json({ status: 'fail', message: 'Rol no encontrado' });
+            return res.status(404).json({ status: 'fail', message: t(req, 'misc:roleNotFound') });
         }
 
         // Protección estricta: No borrar roles core del sistema
         if (['SUPER_ADMIN', 'USER'].includes(role.name)) {
             return res.status(400).json({
                 status: 'fail',
-                message: `El rol del sistema "${role.name}" no puede ser eliminado.`
+                message: t(req, 'misc:systemRoleCannotDelete', { roleName: role.name }),
             });
         }
 
         await prisma.role.delete({ where: { id } });
 
-        return res.status(200).json({ status: 'success', message: 'Rol eliminado correctamente' });
+        return res.status(200).json({ status: 'success', message: t(req, 'misc:roleDeleted') });
     } catch (error) {
         console.error('Error al eliminar rol:', error);
-        return res.status(500).json({ status: 'error', message: 'Error interno del servidor' });
+        return res.status(500).json({ status: 'error', message: t(req, 'common:internalError') });
     }
 };
 

@@ -1,11 +1,15 @@
 const systemLogService = require('../services/systemLog.service');
+const { t } = require('../i18n');
 
 const ingestFrontendLog = async (req, res) => {
     try {
         const { level = 'ERROR', message, stackTrace, path, context } = req.body;
 
         if (!message) {
-            return res.status(400).json({ message: 'El mensaje del log es obligatorio' });
+            return res.status(400).json({
+                status: 'fail',
+                message: t(req, 'misc:logMessageRequired'),
+            });
         }
 
         await systemLogService.log({
@@ -23,10 +27,13 @@ const ingestFrontendLog = async (req, res) => {
             },
         });
 
-        return res.status(201).json({ status: 'success', message: 'Log registrado' });
+        return res.status(201).json({ status: 'success', message: t(req, 'misc:logRegistered') });
     } catch (error) {
         console.error('Error al ingerir log de frontend:', error);
-        return res.status(500).json({ message: 'Error interno al procesar el log' });
+        return res.status(500).json({
+            status: 'error',
+            message: t(req, 'misc:logIngestError'),
+        });
     }
 };
 
