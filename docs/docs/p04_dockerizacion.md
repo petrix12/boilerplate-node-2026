@@ -12,7 +12,7 @@
 
 ## Paso 2: 🧱 Dockerización del Backend
   + Crea `backend/.dockerignore`:
-      ```docker
+      ```dockerfile
       node_modules
       npm-debug.log
       .env
@@ -22,7 +22,7 @@
       dist        
       ```
   + Crea `backend/Dockerfile`:
-      ```docker
+      ```dockerfile
       FROM node:20-alpine AS base
 
       WORKDIR /usr/src/app
@@ -45,7 +45,7 @@
 
 ## Paso 3: 🌐 Dockerización del Frontend
   + Crea `frontend/.dockerignore`:
-      ```docker
+      ```dockerfile
       node_modules
       dist
       .git
@@ -53,7 +53,7 @@
       README.md
       ```
   + Crea `frontend/Dockerfile`:
-      ```docker
+      ```dockerfile
       FROM node:20-alpine
 
       WORKDIR /usr/src/app
