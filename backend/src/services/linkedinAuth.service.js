@@ -1,14 +1,6 @@
 const prisma = require('../config/prisma');
-const jwt = require('jsonwebtoken');
-const bcrypt = fn => bcrypt; // (o mantén tu importación de bcryptjs como la tenías)
-
-const generateToken = (user, roles = [], permissions = []) => {
-    return jwt.sign(
-        { id: user.id, email: user.email, roles, permissions },
-        process.env.JWT_SECRET,
-        { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
-    );
-};
+const bcrypt = require('bcryptjs');
+const { generateAccessToken } = require('../utils/authSession.util');
 
 const linkedinAuthService = {
     async authenticateWithLinkedin(code) {
@@ -81,8 +73,7 @@ const linkedinAuthService = {
         if (!user) {
             isNewUser = true;
             const userRole = await prisma.role.findUnique({ where: { name: 'USER' } });
-            const bcryptjs = require('bcryptjs');
-            const randomPassword = await bcryptjs.hash(Math.random().toString(36), 10);
+            const randomPassword = await bcrypt.hash(Math.random().toString(36), 10);
 
             user = await prisma.user.create({
                 data: {
@@ -119,7 +110,7 @@ const linkedinAuthService = {
         });
         const userPermissions = Array.from(permissionsSet);
 
-        const token = generateToken(user, userRoles, userPermissions);
+        const token = generateAccessToken(user, userRoles, userPermissions);
 
         return {
             isNewUser,

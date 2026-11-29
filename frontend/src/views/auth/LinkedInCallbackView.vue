@@ -3,54 +3,37 @@
 import { onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
-import { getSwalTheme } from '@/utils/swal';
+import { useAuthEntry } from '@/composables/useAuthEntry';
 
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+const { enterAuthenticatedApp, showAuthError } = useAuthEntry();
 
 onMounted(async () => {
     const code = route.query.code;
     const error = route.query.error;
+    const isRegisterContext = sessionStorage.getItem('auth.registerContext') === '1';
+    sessionStorage.removeItem('auth.registerContext');
 
     if (error) {
-        getSwalTheme().fire({
-            icon: 'error',
-            title: 'Error de autenticación',
-            text: 'El usuario canceló o hubo un error con LinkedIn.',
-        });
-        router.push('/login');
+        showAuthError('El usuario canceló o hubo un error con LinkedIn.');
+        router.push({ name: 'login' });
         return;
     }
 
-    if (code) {
-        try {
-            const result = await authStore.loginWithLinkedIn(code);
-            const resData = result.data || result;
-            
-            await router.push({ name: 'dashboard' });
+    if (!code) {
+        router.push({ name: 'login' });
+        return;
+    }
 
-            getSwalTheme().fire({
-                icon: 'success',
-                title: '¡Bienvenido!',
-                text: 'Has iniciado sesión con LinkedIn correctamente.',
-                toast: true,
-                position: 'center',
-                showConfirmButton: true,
-                confirmButtonText: 'Entendido',
-                timer: 5000
-            });
-        } catch (err) {
-            console.error('Error al autenticar con LinkedIn en el backend:', err);
-            getSwalTheme().fire({
-                icon: 'error',
-                title: 'Error de autenticación',
-                text: authStore.error || 'No se pudo completar la autenticación con LinkedIn.',
-            });
-            router.push('/login');
-        }
-    } else {
-        router.push('/login');
+    try {
+        const session = await authStore.loginWithLinkedIn(code);
+        await enterAuthenticatedApp(session, { isRegisterContext });
+    } catch (err) {
+        console.error('Error al autenticar con LinkedIn:', err);
+        showAuthError(authStore.error || 'No se pudo completar la autenticación con LinkedIn.');
+        router.push({ name: 'login' });
     }
 });
 </script>

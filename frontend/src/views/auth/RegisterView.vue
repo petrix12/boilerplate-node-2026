@@ -3,7 +3,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
-import { authService } from '@/services/auth.service';
+import { useAuthEntry } from '@/composables/useAuthEntry';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/vue/24/outline';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton.vue';
 import FacebookAuthButton from '@/components/auth/FacebookAuthButton.vue';
@@ -12,6 +12,7 @@ import InstagramAuthButton from '@/components/auth/InstagramAuthButton.vue';
 import { getSwalTheme } from '@/utils/swal';
 
 const authStore = useAuthStore();
+const { enterAuthenticatedApp } = useAuthEntry();
 const router = useRouter();
 const hasLogoError = ref(false);
 const showPassword = ref(false);
@@ -44,35 +45,24 @@ const handleSubmit = async () => {
             return;
         }
 
-        const response = await authService.register(form.value);
-        const successMessage = response.message || 'Registro exitoso';
+        const session = await authStore.register(form.value);
 
-        if (response.requiresVerification) {
+        if (session.requiresVerification || !session.granted) {
             await getSwalTheme().fire({
                 icon: 'success',
                 title: '¡Registro Exitoso!',
-                text: successMessage,
+                text: session.message || 'Registro exitoso. Verifica tu correo para iniciar sesión.',
                 confirmButtonText: 'Ir a Iniciar Sesión',
                 confirmButtonColor: '#059669'
             });
-
-            router.push({ name: 'login' }); 
-        } else {
-            await getSwalTheme().fire({
-                icon: 'success',
-                title: '¡Bienvenido!',
-                text: successMessage,
-                timer: 1500,
-                showConfirmButton: false,
-                confirmButtonColor: '#059669'
-            });
-
-            router.push({ name: 'dashboard' });
+            router.push({ name: 'login' });
+            return;
         }
 
+        await enterAuthenticatedApp(session);
     } catch (error) {
         const errorMessage = error.response?.data?.message || 'Ocurrió un error en el registro';
-        authStore.error = errorMessage; 
+        authStore.error = errorMessage;
 
         getSwalTheme().fire({
             icon: 'error',
@@ -207,7 +197,7 @@ const handleSubmit = async () => {
             <div class="space-y-3">
                 <GoogleAuthButton text="Registrarse con Google" :isRegisterContext="true" />            
                 <FacebookAuthButton text="Registrarse con Facebook" :isRegisterContext="true" />
-                <LinkedInAuthButton text="Registrarse con LinkedIn" />
+                <LinkedInAuthButton text="Registrarse con LinkedIn" :isRegisterContext="true" />
                 <InstagramAuthButton text="Registrarse con Instagram" :isRegisterContext="true" />
             </div>
 

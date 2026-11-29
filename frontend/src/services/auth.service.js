@@ -32,9 +32,9 @@ export const authService = {
         return response.data;
     },
     
-    // Iniciar sesión con LinkedIn
-    async loginWithLinkedIn(accessToken) {
-        const response = await api.post('/auth/linkedin', { accessToken });
+    // Iniciar sesión con LinkedIn (authorization code OAuth 2.0)
+    async loginWithLinkedIn(code) {
+        const response = await api.post('/auth/linkedin', { code });
         return response.data;
     },
     

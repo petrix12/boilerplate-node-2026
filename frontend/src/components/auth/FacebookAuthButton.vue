@@ -1,8 +1,8 @@
 <!-- src/components/auth/FacebookAuthButton.vue -->
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
+import { useAuthEntry } from '@/composables/useAuthEntry';
 import { getSwalTheme } from '@/utils/swal';
 
 const props = defineProps({
@@ -17,10 +17,9 @@ const props = defineProps({
 });
 
 const authStore = useAuthStore();
-const router = useRouter();
+const { enterAuthenticatedApp, showAuthError } = useAuthEntry();
 const loading = ref(false);
 
-// Verificamos si la variable de entorno está presente para decidir si mostramos el botón
 const appId = import.meta.env.VITE_SOCIAL_META_CLIENT_ID;
 const isConfigured = computed(() => {
     return appId && appId !== 'tu-facebook-app-id' && appId.trim() !== '';
@@ -51,7 +50,6 @@ onMounted(() => {
 
 const handleFacebookLogin = () => {
     if (!window.FB) {
-        // Usamos getSwalTheme() respetando el estándar del proyecto para alertas limpias
         getSwalTheme().fire({
             icon: 'error',
             title: 'SDK no disponible',
@@ -61,53 +59,30 @@ const handleFacebookLogin = () => {
     }
 
     loading.value = true;
-    
-    window.FB.login((response) => {
-        if (response.authResponse) {
-            const accessToken = response.authResponse.accessToken;
-            
-            authStore.loginWithFacebook(accessToken)
-                .then(async (result) => {
-                    const resData = result.data || result;
-                    await router.push({ name: 'dashboard' });
 
-                    if (props.isRegisterContext && resData.isNewUser === false) {
-                        getSwalTheme().fire({
-                            icon: 'info',
-                            title: '¡Hola de nuevo!',
-                            text: 'Detectamos que ya tenías una cuenta registrada, por lo que hemos iniciado sesión directamente.',
-                            toast: true,
-                            position: 'center',
-                            showConfirmButton: true,
-                            confirmButtonText: 'Entendido',
-                            timer: 7500
-                        });
-                    }
-                })
-                .catch((err) => {
-                    console.error('Error al autenticar con el backend:', err);
-                    getSwalTheme().fire({
-                        icon: 'error',
-                        title: 'Error de autenticación',
-                        text: authStore.error || 'No se pudo iniciar sesión con Facebook',
-                    });
-                })
-                .finally(() => {
-                    loading.value = false;
-                });
-        } else {
+    window.FB.login(async (response) => {
+        if (!response.authResponse) {
             loading.value = false;
-            console.log('El usuario canceló el inicio de sesión o no autorizó completamente.');
+            return;
+        }
+
+        try {
+            const session = await authStore.loginWithFacebook(response.authResponse.accessToken);
+            await enterAuthenticatedApp(session, { isRegisterContext: props.isRegisterContext });
+        } catch (err) {
+            console.error('Error al autenticar con Facebook:', err);
+            showAuthError(authStore.error || 'No se pudo iniciar sesión con Facebook');
+        } finally {
+            loading.value = false;
         }
     }, { scope: 'email,public_profile' });
 };
 </script>
 
 <template>
-    <!-- Renderizado condicional: Si no hay credenciales configuradas, el componente no se pinta en el DOM -->
     <div v-if="isConfigured" class="w-full relative">
-        <button 
-            type="button" 
+        <button
+            type="button"
             @click="handleFacebookLogin"
             :disabled="loading"
             class="w-full h-[40px] flex items-center justify-center gap-3 px-4 rounded-lg bg-[#1877F2] hover:bg-[#166fe5] text-white text-sm font-medium transition-colors shadow-sm disabled:opacity-50">

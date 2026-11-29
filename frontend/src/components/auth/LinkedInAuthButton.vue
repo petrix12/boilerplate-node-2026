@@ -1,15 +1,19 @@
 <!-- src/components/auth/LinkedInAuthButton.vue -->
 <script setup>
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps({
     text: {
         type: String,
         default: 'Continuar con LinkedIn'
+    },
+    // Misma API que el resto de botones sociales (el callback unifica la entrada)
+    isRegisterContext: {
+        type: Boolean,
+        default: false
     }
 });
 
-// Verificamos si la variable de entorno está presente para decidir si mostramos el botón
 const clientId = import.meta.env.VITE_SOCIAL_LINKEDIN_CLIENT_ID;
 const isConfigured = computed(() => {
     return clientId && clientId !== 'tu-linkedin-client-id' && clientId.trim() !== '';
@@ -18,10 +22,16 @@ const isConfigured = computed(() => {
 const handleLinkedInLogin = () => {
     if (!isConfigured.value) return;
 
+    // Persistimos el contexto para que LinkedInCallbackView use el mismo pipeline de entrada
+    if (props.isRegisterContext) {
+        sessionStorage.setItem('auth.registerContext', '1');
+    } else {
+        sessionStorage.removeItem('auth.registerContext');
+    }
+
     const redirectUri = `${window.location.origin}/auth/linkedin/callback`;
     const scope = 'openid profile email';
-    
-    // URL oficial de autorización de LinkedIn OAuth 2.0
+
     const linkedInAuthUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}`;
 
     window.location.href = linkedInAuthUrl;
@@ -30,8 +40,8 @@ const handleLinkedInLogin = () => {
 
 <template>
     <div v-if="isConfigured" class="w-full relative">
-        <button 
-            type="button" 
+        <button
+            type="button"
             @click="handleLinkedInLogin"
             class="w-full h-[40px] flex items-center justify-center gap-3 px-4 rounded-lg bg-[#0A66C2] hover:bg-[#095196] text-white text-sm font-medium transition-colors shadow-sm">
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">

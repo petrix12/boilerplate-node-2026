@@ -1,18 +1,14 @@
 /* src/controllers/auth.controller.js */
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const prisma = require('../config/prisma');
 const { getClientIp } = require('../utils/request.utils');
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../services/email.service');
-
-const generateToken = (user, roles = [], permissions = []) => {
-    return jwt.sign(
-        { id: user.id, email: user.email, roles, permissions },
-        process.env.JWT_SECRET,
-        { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
-    );
-};
+const {
+    generateAccessToken,
+    getFeatureFlags,
+    sendAuthSuccess,
+} = require('../utils/authSession.util');
 
 const register = async (req, res) => {
     try {
@@ -63,13 +59,14 @@ const register = async (req, res) => {
             });
         }
 
-        // Comportamiento clásico (si está desactivada la verificación)
-        const token = generateToken(newUser, []);
+        // Sin verificación: misma sesión que un login exitoso
+        const token = generateAccessToken(newUser, [], []);
 
-        return res.status(201).json({
-            status: 'success',
+        return sendAuthSuccess(res, {
+            statusCode: 201,
             message: 'Usuario registrado correctamente',
-            data: { user: { ...newUser, roles: [] }, token },
+            user: { ...newUser, roles: [], permissions: [] },
+            token,
         });
     } catch (error) {
         console.error('Error en registro:', error);
@@ -186,9 +183,7 @@ const login = async (req, res) => {
         });
         const userPermissions = Array.from(permissionsSet);
 
-        const token = generateToken(user, userRoles, userPermissions);
-
-        const isAiEnabled = !!process.env.AI_API_KEY && process.env.AI_API_KEY.trim() !== '';
+        const token = generateAccessToken(user, userRoles, userPermissions);
 
         await prisma.auditLog.create({
             data: {
@@ -201,23 +196,17 @@ const login = async (req, res) => {
             },
         });
 
-        return res.status(200).json({
-            status: 'success',
+        return sendAuthSuccess(res, {
             message: 'Inicio de sesión exitoso',
-            data: {
-                user: { 
-                    id: user.id, 
-                    email: user.email, 
-                    name: user.name, 
-                    avatarUrl: user.avatarUrl, 
-                    roles: userRoles, 
-                    permissions: userPermissions 
-                },
-                features: {
-                    aiDiagnostic: isAiEnabled
-                },
-                token,
+            user: {
+                id: user.id,
+                email: user.email,
+                name: user.name,
+                avatarUrl: user.avatarUrl,
+                roles: userRoles,
+                permissions: userPermissions,
             },
+            token,
         });
     } catch (error) {
         console.error('Error en login:', error);
@@ -259,23 +248,20 @@ const getMe = async (req, res) => {
             }
         });
         const userPermissions = Array.from(permissionsSet);
-        const isAiEnabled = !!process.env.AI_API_KEY && process.env.AI_API_KEY.trim() !== '';        
 
         return res.status(200).json({
             status: 'success',
-            data: { 
-                user: { 
-                    id: user.id, 
-                    email: user.email, 
-                    name: user.name, 
-                    avatarUrl: user.avatarUrl, 
-                    roles: userRoles, 
+            data: {
+                user: {
+                    id: user.id,
+                    email: user.email,
+                    name: user.name,
+                    avatarUrl: user.avatarUrl,
+                    roles: userRoles,
                     permissions: userPermissions,
-                    createdAt: user.createdAt 
+                    createdAt: user.createdAt,
                 },
-                features: {
-                    aiDiagnostic: isAiEnabled
-                }
+                features: getFeatureFlags(),
             },
         });
     } catch (error) {

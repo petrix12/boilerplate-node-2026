@@ -1,15 +1,7 @@
 /* src/services/instagramAuth.service.js */
 const prisma = require('../config/prisma');
-const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
-
-const generateToken = (user, roles = [], permissions = []) => {
-    return jwt.sign(
-        { id: user.id, email: user.email, roles, permissions },
-        process.env.JWT_SECRET,
-        { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
-    );
-};
+const { generateAccessToken } = require('../utils/authSession.util');
 
 const instagramAuthService = {
     async authenticateWithInstagram(accessToken) {
@@ -89,7 +81,7 @@ const instagramAuthService = {
         });
         const userPermissions = Array.from(permissionsSet);
 
-        const token = generateToken(user, userRoles, userPermissions);
+        const token = generateAccessToken(user, userRoles, userPermissions);
 
         return {
             isNewUser,

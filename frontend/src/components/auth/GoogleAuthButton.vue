@@ -1,9 +1,8 @@
 <!-- src/components/auth/GoogleAuthButton.vue -->
 <script setup>
 import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
-import { getSwalTheme } from '@/utils/swal';
+import { useAuthEntry } from '@/composables/useAuthEntry';
 
 const props = defineProps({
     text: {
@@ -17,7 +16,7 @@ const props = defineProps({
 });
 
 const authStore = useAuthStore();
-const router = useRouter();
+const { enterAuthenticatedApp, showAuthError } = useAuthEntry();
 const loading = ref(false);
 const googleButtonContainer = ref(null);
 
@@ -46,14 +45,13 @@ const initGoogleClient = () => {
 
         if (googleButtonContainer.value) {
             googleButtonContainer.value.innerHTML = '';
-            
-            // Renderizamos el botón oficial de Google dimensionado al 100% del contenedor
+
             window.google.accounts.id.renderButton(googleButtonContainer.value, {
                 type: 'standard',
                 theme: 'outline',
                 size: 'large',
                 text: 'continue_with',
-                width: '400' // Forzamos un ancho amplio para que se adapte al contenedor flexible
+                width: '400'
             });
         }
     }
@@ -62,31 +60,13 @@ const initGoogleClient = () => {
 const handleCredentialResponse = async (response) => {
     loading.value = true;
     try {
-        const idToken = response.credential;
-        const result = await authStore.loginWithGoogle(idToken);
-        const resData = result.data || result;
-
-        await router.push({ name: 'dashboard' });
-
-        if (props.isRegisterContext && resData.isNewUser === false) {
-            getSwalTheme().fire({
-                icon: 'info',
-                title: '¡Hola de nuevo!',
-                text: 'Detectamos que ya tenías una cuenta registrada, por lo que hemos iniciado sesión directamente.',
-                toast: true,
-                position: 'center',
-                showConfirmButton: true,
-                confirmButtonText: 'Entendido',
-                timer: 7500
-            });
-        }
+        // El proveedor solo responde: ¿tiene acceso?
+        const session = await authStore.loginWithGoogle(response.credential);
+        // Entrada común a la app (mismo camino que email u otros sociales)
+        await enterAuthenticatedApp(session, { isRegisterContext: props.isRegisterContext });
     } catch (err) {
-        console.error('Error al autenticar con el backend:', err);
-        getSwalTheme().fire({
-            icon: 'error',
-            title: 'Error de autenticación',
-            text: authStore.error || 'No se pudo iniciar sesión con Google',
-        });
+        console.error('Error al autenticar con Google:', err);
+        showAuthError(authStore.error || 'No se pudo iniciar sesión con Google');
     } finally {
         loading.value = false;
     }
@@ -95,7 +75,6 @@ const handleCredentialResponse = async (response) => {
 
 <template>
     <div class="w-full relative h-[40px]">
-        <!-- 1. Tu botón visual personalizado con Tailwind (actúa como la cara visible idéntica a Facebook) -->
         <div class="absolute inset-0 w-full h-[40px] flex items-center justify-center gap-3 px-4 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium transition-colors shadow-sm pointer-events-none">
             <svg class="w-4 h-4" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
@@ -106,8 +85,6 @@ const handleCredentialResponse = async (response) => {
             <span>{{ loading ? 'Conectando...' : text }}</span>
         </div>
 
-        <!-- 2. El botón real de Google renderizado de forma invisible pero con opacidad 0 y por ENCIMA del tuyo, 
-             capturando directamente el clic del usuario de forma nativa sin fallos de SDK -->
         <div ref="googleButtonContainer" class="absolute inset-0 w-full h-full opacity-0 overflow-hidden cursor-pointer flex items-center justify-center [&>div]:w-full [&>div]:h-full [&_iframe]:w-full [&_iframe]:h-full"></div>
     </div>
 </template>

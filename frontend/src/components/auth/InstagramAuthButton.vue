@@ -1,8 +1,8 @@
 <!-- src/components/auth/InstagramAuthButton.vue -->
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
+import { useAuthEntry } from '@/composables/useAuthEntry';
 import { getSwalTheme } from '@/utils/swal';
 
 const props = defineProps({
@@ -17,10 +17,9 @@ const props = defineProps({
 });
 
 const authStore = useAuthStore();
-const router = useRouter();
+const { enterAuthenticatedApp, showAuthError } = useAuthEntry();
 const loading = ref(false);
 
-// Verificamos si la variable de entorno está presente para decidir si mostramos el botón
 const appId = import.meta.env.VITE_SOCIAL_INSTAGRAM_CLIENT_ID;
 const isConfigured = computed(() => {
     return appId && appId !== 'tu-instagram-client-id' && appId.trim() !== '';
@@ -62,54 +61,30 @@ const handleInstagramLogin = () => {
     }
 
     loading.value = true;
-    
-    // Solicitamos acceso vinculando los permisos necesarios de Instagram/Meta
-    window.FB.login((response) => {
-        if (response.authResponse) {
-            const accessToken = response.authResponse.accessToken;
-            
-            authStore.loginWithInstagram(accessToken)
-                .then(async (result) => {
-                    const resData = result.data || result;
-                    await router.push({ name: 'dashboard' });
 
-                    if (props.isRegisterContext && resData.isNewUser === false) {
-                        getSwalTheme().fire({
-                            icon: 'info',
-                            title: '¡Hola de nuevo!',
-                            text: 'Detectamos que ya tenías una cuenta registrada, por lo que hemos iniciado sesión directamente.',
-                            toast: true,
-                            position: 'center',
-                            showConfirmButton: true,
-                            confirmButtonText: 'Entendido',
-                            timer: 7500
-                        });
-                    }
-                })
-                .catch((err) => {
-                    console.error('Error al autenticar con el backend:', err);
-                    getSwalTheme().fire({
-                        icon: 'error',
-                        title: 'Error de autenticación',
-                        text: authStore.error || 'No se pudo iniciar sesión con Instagram',
-                    });
-                })
-                .finally(() => {
-                    loading.value = false;
-                });
-        } else {
+    window.FB.login(async (response) => {
+        if (!response.authResponse) {
             loading.value = false;
-            console.log('El usuario canceló el inicio de sesión con Instagram.');
+            return;
+        }
+
+        try {
+            const session = await authStore.loginWithInstagram(response.authResponse.accessToken);
+            await enterAuthenticatedApp(session, { isRegisterContext: props.isRegisterContext });
+        } catch (err) {
+            console.error('Error al autenticar con Instagram:', err);
+            showAuthError(authStore.error || 'No se pudo iniciar sesión con Instagram');
+        } finally {
+            loading.value = false;
         }
     }, { scope: 'public_profile,email' });
 };
 </script>
 
 <template>
-    <!-- Renderizado condicional: Si no hay credenciales configuradas, el componente no se muestra -->
     <div v-if="isConfigured" class="w-full relative">
-        <button 
-            type="button" 
+        <button
+            type="button"
             @click="handleInstagramLogin"
             :disabled="loading"
             class="w-full h-[40px] flex items-center justify-center gap-3 px-4 rounded-lg bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-90 text-white text-sm font-medium transition-opacity shadow-sm disabled:opacity-50">

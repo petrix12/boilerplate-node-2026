@@ -2,6 +2,22 @@
 import { defineStore } from 'pinia';
 import { authService } from '@/services/auth.service';
 
+/**
+ * Extrae el payload de sesión del envelope estándar del API:
+ * { status, message, data: { user, token, features, isNewUser? } }
+ */
+const extractSessionPayload = (apiResponse) => {
+    const payload = apiResponse?.data || apiResponse || {};
+    return {
+        token: payload.token || null,
+        user: payload.user || null,
+        features: payload.features || {},
+        isNewUser: typeof payload.isNewUser === 'boolean' ? payload.isNewUser : null,
+        requiresVerification: !!apiResponse?.requiresVerification,
+        message: apiResponse?.message || null,
+    };
+};
+
 export const useAuthStore = defineStore('auth', {
     state: () => ({
         user: null,
@@ -47,165 +63,96 @@ export const useAuthStore = defineStore('auth', {
     },
 
     actions: {
-        // 1. Iniciar Sesión Tradicional
+        /**
+         * Hidrata la sesión local a partir de una respuesta de auth exitosa.
+         * Único lugar donde se escribe token + user + features.
+         * @returns {{ granted: boolean, isNewUser: boolean|null, user: object|null, requiresVerification?: boolean, message?: string|null }}
+         */
+        establishSession(apiResponse) {
+            const { token, user, features, isNewUser, requiresVerification, message } =
+                extractSessionPayload(apiResponse);
+
+            if (requiresVerification || !token || !user) {
+                return {
+                    granted: false,
+                    isNewUser,
+                    user: user || null,
+                    requiresVerification,
+                    message,
+                };
+            }
+
+            this.token = token;
+            this.user = {
+                ...user,
+                ...features,
+            };
+            localStorage.setItem('token', token);
+            this.error = null;
+
+            return {
+                granted: true,
+                isNewUser,
+                user: this.user,
+                message,
+            };
+        },
+
+        async _authenticate(requestFn, fallbackError) {
+            this.loading = true;
+            this.error = null;
+            try {
+                const res = await requestFn();
+                return this.establishSession(res);
+            } catch (err) {
+                this.error = err.response?.data?.message || fallbackError;
+                throw err;
+            } finally {
+                this.loading = false;
+            }
+        },
+
         async login(credentials) {
-            this.loading = true;
-            this.error = null;
-            try {
-                const res = await authService.login(credentials);
-                // 'res' es response.data del servicio, que contiene: { status, message, data: { user, features, token } }
-                const responseData = res.data || res;
-                
-                const token = responseData.token;
-                const userObj = responseData.user || {};
-                const featuresObj = responseData.features || {};
-
-                this.token = token;
-                this.user = {
-                    ...userObj,
-                    ...featuresObj
-                };
-                
-                localStorage.setItem('token', token);
-
-                return res;
-            } catch (err) {
-                this.error = err.response?.data?.message || 'Error al iniciar sesión';
-                throw err;
-            } finally {
-                this.loading = false;
-            }
+            return this._authenticate(
+                () => authService.login(credentials),
+                'Error al iniciar sesión'
+            );
         },
 
-        // 1.1 Iniciar Sesión con Google
         async loginWithGoogle(idToken) {
-            this.loading = true;
-            this.error = null;
-            try {
-                const res = await authService.loginWithGoogle(idToken);
-                const responseData = res.data || res;
-
-                const token = responseData.token;
-                const userObj = responseData.user || {};
-                const featuresObj = responseData.features || {};
-
-                this.token = token;
-                this.user = {
-                    ...userObj,
-                    ...featuresObj
-                };
-
-                localStorage.setItem('token', token);
-
-                return res;
-            } catch (err) {
-                this.error = err.response?.data?.message || 'Error en la autenticación con Google';
-                throw err;
-            } finally {
-                this.loading = false;
-            }
+            return this._authenticate(
+                () => authService.loginWithGoogle(idToken),
+                'Error en la autenticación con Google'
+            );
         },
-        
-        // 1.2 Iniciar Sesión con Facebook
+
         async loginWithFacebook(accessToken) {
-            this.loading = true;
-            this.error = null;
-            try {
-                const res = await authService.loginWithFacebook(accessToken);
-                const responseData = res.data || res;
-
-                const token = responseData.token;
-                const userObj = responseData.user || {};
-                const featuresObj = responseData.features || {};
-
-                this.token = token;
-                this.user = {
-                    ...userObj,
-                    ...featuresObj
-                };
-
-                localStorage.setItem('token', token);
-
-                return res;
-            } catch (err) {
-                this.error = err.response?.data?.message || 'Error en la autenticación con Facebook';
-                throw err;
-            } finally {
-                this.loading = false;
-            }
+            return this._authenticate(
+                () => authService.loginWithFacebook(accessToken),
+                'Error en la autenticación con Facebook'
+            );
         },
-        
-        // 1.3 Iniciar Sesión con LinkedIn
+
         async loginWithLinkedIn(code) {
-            this.loading = true;
-            this.error = null;
-            try {
-                const res = await authService.loginWithLinkedIn(code);
-                const responseData = res.data || res;
-
-                const token = responseData.token;
-                const userObj = responseData.user || {};
-                const featuresObj = responseData.features || {};
-
-                this.token = token;
-                this.user = {
-                    ...userObj,
-                    ...featuresObj
-                };
-
-                localStorage.setItem('token', token);
-
-                return res;
-            } catch (err) {
-                this.error = err.response?.data?.message || 'Error en la autenticación con LinkedIn';
-                throw err;
-            } finally {
-                this.loading = false;
-            }
+            return this._authenticate(
+                () => authService.loginWithLinkedIn(code),
+                'Error en la autenticación con LinkedIn'
+            );
         },
-        
-        // 1.4 Iniciar Sesión con Instagram
+
         async loginWithInstagram(accessToken) {
-            this.loading = true;
-            this.error = null;
-            try {
-                const res = await authService.loginWithInstagram(accessToken);
-                const responseData = res.data || res;
+            return this._authenticate(
+                () => authService.loginWithInstagram(accessToken),
+                'Error en la autenticación con Instagram'
+            );
+        },
 
-                const token = responseData.token;
-                const userObj = responseData.user || {};
-                const featuresObj = responseData.features || {};
-
-                this.token = token;
-                this.user = {
-                    ...userObj,
-                    ...featuresObj
-                };
-
-                localStorage.setItem('token', token);
-
-                return res;
-            } catch (err) {
-                this.error = err.response?.data?.message || 'Error en la autenticación con Instagram';
-                throw err;
-            } finally {
-                this.loading = false;
-            }
-        },        
-
-        // 2. Registrar Usuario
         async register(userData) {
             this.loading = true;
             this.error = null;
             try {
                 const res = await authService.register(userData);
-                const data = res.data || res;
-
-                this.token = data.token;
-                this.user = data.user;
-                localStorage.setItem('token', data.token);
-
-                return res;
+                return this.establishSession(res);
             } catch (err) {
                 this.error = err.response?.data?.message || 'Error al registrar usuario';
                 throw err;
@@ -214,20 +161,19 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        // 3. Verificar Sesión al recargar la página
         async fetchUser() {
             if (!this.token) return;
 
             this.loading = true;
             try {
                 const res = await authService.getMe();
-                const responseData = res.data || res;
-                const user = responseData.user || responseData;
-                const features = responseData.features || {};
+                const payload = res.data || res;
+                const user = payload.user || payload;
+                const features = payload.features || {};
 
                 this.user = {
                     ...user,
-                    ...features
+                    ...features,
                 };
             } catch (err) {
                 console.error('Sesión expirada o token inválido:', err);
@@ -237,7 +183,6 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        // 4. Cerrar Sesión
         async logout() {
             try {
                 if (this.token) {

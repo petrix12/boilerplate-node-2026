@@ -1,8 +1,8 @@
 <!-- src/views/auth/LoginView.vue -->
 <script setup>
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
+import { useAuthEntry } from '@/composables/useAuthEntry';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/vue/24/outline';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton.vue';
 import FacebookAuthButton from '@/components/auth/FacebookAuthButton.vue';
@@ -10,7 +10,7 @@ import LinkedInAuthButton from '@/components/auth/LinkedInAuthButton.vue';
 import InstagramAuthButton from '@/components/auth/InstagramAuthButton.vue';
 
 const authStore = useAuthStore();
-const router = useRouter();
+const { enterAuthenticatedApp } = useAuthEntry();
 const hasLogoError = ref(false);
 const showPassword = ref(false);
 
@@ -25,8 +25,8 @@ const form = ref({
 
 const handleSubmit = async () => {
     try {
-        await authStore.login(form.value);
-        router.push({ name: 'dashboard' });
+        const session = await authStore.login(form.value);
+        await enterAuthenticatedApp(session);
     } catch (err) {
         console.error('Error al iniciar sesión:', err);
     }

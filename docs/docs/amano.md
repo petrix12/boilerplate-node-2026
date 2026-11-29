@@ -77,8 +77,7 @@
 + ◻️ Asegurar que los endpoints en el backend se puedan ejecutar según los permisos que les corresponde.
 + ◻️ Indicar la creación de los archivos README.md y LICENSE
 + ◻️ Ajustar detalles en subidas de avatar (que el backend y el frontend soliciten el mismo peso, mensajes más claros).
-+ ◻️ Cuando un usuario se registre por cualquier medio y ya estaba registrado, unificar el mensaje.
-+ ◻️ Casar bien esta ruta del backend backend/src/routes con esta del frontend frontend/src/services (hacer backend y el frontend queden bien sincronizados)
++ ◻️ Casar bien esta ruta del backend backend/src/routes con esta del frontend frontend/src/services (hacer backend y el frontend queden bien sincronizados).
 
 
 ### Terminadas
@@ -117,6 +116,7 @@
     + ✅ Instagram.
 + ✅ Unificar Footer.
 + ✅ Agregar páginas de: Quienes somos, etc.
++ ✅ Cuando un usuario se registre por cualquier medio y ya estaba registrado, unificar el mensaje.
 
 
 
