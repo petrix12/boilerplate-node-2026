@@ -1,4 +1,4 @@
-# Bolierplate Node.js | Vue.js 2026
+# Boilerplate Node.js | Vue.js 2026
 
 ## 💡 [Incepción del Proyecto](p01_incepcion)
 ## 🟢 [Instalación de Node.js mediante NVM en WSL (Ubuntu)](p02_instalacion_node)
