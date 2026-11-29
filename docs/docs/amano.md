@@ -64,7 +64,7 @@
             sudo apt update && sudo apt install tree
             ```
 
-## Tares
+## Tareas
 ### Pendientes
 + ◻️ Establecer politicas de seguridad en tablas de base de datos de supabase.
 + ◻️ Multi-idiomas.
