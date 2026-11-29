@@ -1,8 +1,10 @@
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../stores/auth.store';
 import FooterComponent from '@/components/common/FooterComponent.vue';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const hasLogoError = ref(false);
 
@@ -23,7 +25,7 @@ const handleLogoError = () => {
                 <img 
                     v-if="!hasLogoError" 
                     src="/logo.png" 
-                    alt="App Logo" 
+                    :alt="t('app.home.logoAlt')" 
                     @error="handleLogoError"
                     class="w-8 h-8 object-contain transition-transform group-hover:scale-105" 
                 />
@@ -38,7 +40,7 @@ const handleLogoError = () => {
                     to="/dashboard"
                     class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap"
                 >
-                    Ir al Dashboard
+                    {{ t('app.home.ctaDashboard') }}
                 </router-link>
                 
                 <div v-else class="flex items-center justify-center gap-3 sm:gap-4">
@@ -46,13 +48,13 @@ const handleLogoError = () => {
                         to="/login" 
                         class="px-3 sm:px-4 py-2 text-slate-300 hover:text-white text-sm font-medium whitespace-nowrap transition-colors"
                     >
-                        Iniciar Sesión
+                        {{ t('app.home.ctaLogin') }}
                     </router-link>
                     <router-link 
                         to="/register" 
                         class="px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap"
                     >
-                        Registrarse
+                        {{ t('app.home.ctaRegister') }}
                     </router-link>
                 </div>
             </div>
@@ -65,7 +67,7 @@ const handleLogoError = () => {
                 <img 
                     v-if="!hasLogoError" 
                     src="/logo.png" 
-                    alt="App Logo" 
+                    :alt="t('app.home.logoAlt')" 
                     @error="handleLogoError"
                     class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[0_10px_15px_rgba(16,185,129,0.2)]" 
                 />
@@ -73,13 +75,13 @@ const handleLogoError = () => {
             </div>
 
             <span class="px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold rounded-full mb-6">
-                Fullstack Starter Kit 2026
+                {{ t('app.home.badge') }}
             </span>
             <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6">
-                Acelera el desarrollo de tu aplicación web <span class="text-emerald-400">Enterprise</span>.
+                {{ t('app.home.heroTitle') }} <span class="text-emerald-400">{{ t('app.home.heroTitleHighlight') }}</span>.
             </h1>
             <p class="text-slate-400 text-lg mb-8 max-w-xl">
-                Base arquitectónica moderna lista para producción con Node.js, Express, Prisma ORM, PostgreSQL y Vue 3 con Tailwind CSS.
+                {{ t('app.home.heroSubtitle') }}
             </p>
             
             <div class="flex flex-wrap items-center justify-center gap-4">
@@ -88,14 +90,14 @@ const handleLogoError = () => {
                     to="/register"
                     class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold rounded-xl shadow-lg transition-colors"
                 >
-                    Comenzar Ahora
+                    {{ t('app.home.ctaStartNow') }}
                 </router-link>
                 <router-link
                     v-else
                     to="/dashboard"
                     class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold rounded-xl shadow-lg transition-colors"
                 >
-                    Ir a mi Panel
+                    {{ t('app.home.ctaMyPanel') }}
                 </router-link>
 
                 <!-- Botón secundario opcional en el Hero hacia la Docs -->
@@ -106,7 +108,7 @@ const handleLogoError = () => {
                     rel="noopener noreferrer"
                     class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl border border-slate-700 transition-colors"
                 >
-                    Ver Guías y Docs
+                    {{ t('app.home.ctaDocs') }}
                 </a>
             </div>          
         </main>

@@ -1,0 +1,18 @@
+{
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "This policy describes how we handle your personal data in this application."
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "intro": "By using this application you agree to these terms and conditions."
+  },
+  "cookies": {
+    "title": "Cookie Policy",
+    "intro": "We use essential technical cookies required for the service to operate."
+  },
+  "dataDeletion": {
+    "title": "Data deletion",
+    "intro": "You can request deletion of your account and associated data by contacting us."
+  }
+}

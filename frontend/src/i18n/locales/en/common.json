@@ -1,0 +1,41 @@
+{
+  "app": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "back": "Back",
+    "search": "Search",
+    "actions": "Actions",
+    "confirm": "Confirm",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No",
+    "success": "Success",
+    "error": "Error",
+    "warning": "Warning",
+    "language": "Language",
+    "spanish": "Español",
+    "english": "English",
+    "or": "Or",
+    "understood": "Got it",
+    "connecting": "Connecting..."
+  },
+  "footer": {
+    "about": "About Us",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookies": "Cookies",
+    "contact": "Contact",
+    "dataDeletion": "Data deletion",
+    "rights": "All rights reserved."
+  },
+  "cookie": {
+    "title": "Cookie usage",
+    "body": "We use essential technical cookies required for the site to work.",
+    "accept": "Accept",
+    "more": "Learn more"
+  }
+}

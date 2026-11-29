@@ -1,6 +1,9 @@
 /* src/stores/auth.store.js */
 import { defineStore } from 'pinia';
 import { authService } from '@/services/auth.service';
+import { i18n, setLocale, resolveLocale } from '@/i18n';
+
+const t = (key) => i18n.global.t(key);
 
 /**
  * Extrae el payload de sesión del envelope estándar del API:
@@ -90,6 +93,11 @@ export const useAuthStore = defineStore('auth', {
             localStorage.setItem('token', token);
             this.error = null;
 
+            // Preferencia de idioma de la cuenta (BD) como fuente de verdad
+            if (user.locale) {
+                setLocale(resolveLocale(user.locale));
+            }
+
             return {
                 granted: true,
                 isNewUser,
@@ -115,35 +123,35 @@ export const useAuthStore = defineStore('auth', {
         async login(credentials) {
             return this._authenticate(
                 () => authService.login(credentials),
-                'Error al iniciar sesión'
+                t('auth.errors.login')
             );
         },
 
         async loginWithGoogle(idToken) {
             return this._authenticate(
                 () => authService.loginWithGoogle(idToken),
-                'Error en la autenticación con Google'
+                t('auth.errors.google')
             );
         },
 
         async loginWithFacebook(accessToken) {
             return this._authenticate(
                 () => authService.loginWithFacebook(accessToken),
-                'Error en la autenticación con Facebook'
+                t('auth.errors.facebook')
             );
         },
 
         async loginWithLinkedIn(code) {
             return this._authenticate(
                 () => authService.loginWithLinkedIn(code),
-                'Error en la autenticación con LinkedIn'
+                t('auth.errors.linkedin')
             );
         },
 
         async loginWithInstagram(accessToken) {
             return this._authenticate(
                 () => authService.loginWithInstagram(accessToken),
-                'Error en la autenticación con Instagram'
+                t('auth.errors.instagram')
             );
         },
 
@@ -154,7 +162,7 @@ export const useAuthStore = defineStore('auth', {
                 const res = await authService.register(userData);
                 return this.establishSession(res);
             } catch (err) {
-                this.error = err.response?.data?.message || 'Error al registrar usuario';
+                this.error = err.response?.data?.message || t('auth.errors.register');
                 throw err;
             } finally {
                 this.loading = false;
@@ -175,6 +183,10 @@ export const useAuthStore = defineStore('auth', {
                     ...user,
                     ...features,
                 };
+
+                if (user.locale) {
+                    setLocale(resolveLocale(user.locale));
+                }
             } catch (err) {
                 console.error('Sesión expirada o token inválido:', err);
                 this.logout();

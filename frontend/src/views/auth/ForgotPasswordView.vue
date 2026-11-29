@@ -1,8 +1,10 @@
 <!-- src/views/auth/ForgotPasswordView.vue -->
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { authService } from '@/services/auth.service';
 
+const { t } = useI18n();
 const email = ref('');
 const loading = ref(false);
 const message = ref('');
@@ -15,10 +17,10 @@ const handleSubmit = async () => {
 
     try {
         const response = await authService.forgotPassword(email.value);
-        message.value = response.message || 'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.';
+        message.value = response.message || t('auth.forgot.successFallback');
         email.value = '';
     } catch (err) {
-        error.value = err.response?.data?.message || 'Ocurrió un error al procesar la solicitud.';
+        error.value = err.response?.data?.message || t('auth.forgot.errorFallback');
     } finally {
         loading.value = false;
     }
@@ -29,9 +31,9 @@ const handleSubmit = async () => {
     <div class="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 px-4 text-slate-900 dark:text-slate-100">
         <div class="max-w-md w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-8">
             <div class="text-center mb-6">
-                <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">¿Olvidaste tu contraseña?</h2>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">{{ t('auth.forgot.title') }}</h2>
                 <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-                    Ingresa tu correo electrónico y te enviaremos un enlace para restablecerla.
+                    {{ t('auth.forgot.subtitle') }}
                 </p>
             </div>
 
@@ -47,12 +49,12 @@ const handleSubmit = async () => {
 
             <form @submit.prevent="handleSubmit" class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Correo electrónico</label>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{{ t('auth.forgot.email') }}</label>
                     <input 
                         type="email" 
                         v-model="email" 
                         required 
-                        placeholder="tu@correo.com"
+                        :placeholder="t('auth.forgot.emailPlaceholder')"
                         class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-200"
                     />
                 </div>
@@ -62,13 +64,13 @@ const handleSubmit = async () => {
                     :disabled="loading"
                     class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-lg transition duration-200 disabled:opacity-50 cursor-pointer shadow-md"
                 >
-                    {{ loading ? 'Enviando...' : 'Enviar enlace de recuperación' }}
+                    {{ loading ? t('auth.forgot.submitting') : t('auth.forgot.submit') }}
                 </button>
             </form>
 
             <div class="text-center mt-6">
                 <router-link to="/login" class="text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:underline">
-                    &larr; Volver al inicio de sesión
+                    &larr; {{ t('auth.forgot.backToLogin') }}
                 </router-link>
             </div>
         </div>

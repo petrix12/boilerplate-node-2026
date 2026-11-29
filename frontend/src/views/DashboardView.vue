@@ -1,6 +1,7 @@
 <!-- src/views/DashboardView.vue -->
 <script setup>
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../stores/auth.store';
 import FooterComponent from '@/components/common/FooterComponent.vue';
 import GithubIcon from '@/components/icons/GithubIcon.vue';
@@ -15,11 +16,12 @@ import {
     ArrowTopRightOnSquareIcon
 } from '@heroicons/vue/24/outline';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 // Verificamos si el usuario tiene rol de administrador o dev
 const isAdmin = computed(() => {
-    return authStore.userRoles?.some(role => ['admin', 'super-admin', 'Developer'].includes(role));
+    return authStore.userRoles?.some(role => ['admin', 'super-admin', 'Developer', 'SUPER_ADMIN'].includes(role));
 });
 </script>
 
@@ -39,7 +41,7 @@ const isAdmin = computed(() => {
                     <!-- Textos: Nombre con punto de estado y correo -->
                     <div class="flex flex-col items-center md:items-start">
                         <div class="flex items-center justify-center md:justify-start gap-2 flex-wrap">
-                            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white break-words">¡Hola, {{ authStore.user?.name }}!</h1>
+                            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white break-words">{{ t('app.dashboard.hello', { name: authStore.user?.name || '' }) }}</h1>
                             <span class="flex h-2 w-2 relative shrink-0">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -69,9 +71,9 @@ const isAdmin = computed(() => {
                         <ServerIcon class="w-6 h-6" />
                     </div>
                     <div>
-                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Estado del Sistema</p>
+                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ t('app.dashboard.systemStatus') }}</p>
                         <p class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1 mt-0.5">
-                            <CheckCircleIcon class="w-4 h-4 text-emerald-500" /> Operativo
+                            <CheckCircleIcon class="w-4 h-4 text-emerald-500" /> {{ t('app.dashboard.operational') }}
                         </p>
                     </div>
                 </div>
@@ -81,8 +83,8 @@ const isAdmin = computed(() => {
                         <CommandLineIcon class="w-6 h-6" />
                     </div>
                     <div>
-                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Arquitectura</p>
-                        <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">Modular / REST</p>
+                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ t('app.dashboard.architecture') }}</p>
+                        <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{{ t('app.dashboard.architectureValue') }}</p>
                     </div>
                 </div>
 
@@ -91,8 +93,8 @@ const isAdmin = computed(() => {
                         <CpuChipIcon class="w-6 h-6" />
                     </div>
                     <div>
-                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Seguridad Auth</p>
-                        <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">JWT / Sanctum</p>
+                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ t('app.dashboard.authSecurity') }}</p>
+                        <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{{ t('app.dashboard.authSecurityValue') }}</p>
                     </div>
                 </div>
 
@@ -101,7 +103,7 @@ const isAdmin = computed(() => {
                         <UserCircleIcon class="w-6 h-6" />
                     </div>
                     <div>
-                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">ID de Sesión</p>
+                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ t('app.dashboard.sessionId') }}</p>
                         <p class="text-sm font-mono font-bold text-slate-900 dark:text-white mt-0.5">#{{ authStore.user?.id || 'N/A' }}</p>
                     </div>
                 </div>
@@ -112,17 +114,17 @@ const isAdmin = computed(() => {
                 <!-- Tarjeta de Acceso Admin (Si aplica) -->
                 <div v-if="isAdmin" class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm flex flex-col justify-between space-y-4">
                     <div>
-                        <span class="px-2.5 py-1 bg-yellow-500/10 border border-yellow-500/20 text-yellow-600 dark:text-yellow-400 text-xs font-semibold rounded-full">Zona Restringida</span>
-                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-3">Panel de Administración</h2>
+                        <span class="px-2.5 py-1 bg-yellow-500/10 border border-yellow-500/20 text-yellow-600 dark:text-yellow-400 text-xs font-semibold rounded-full">{{ t('app.dashboard.restrictedZone') }}</span>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-3">{{ t('app.dashboard.adminPanel') }}</h2>
                         <p class="text-slate-600 dark:text-slate-400 text-xs mt-1 leading-relaxed">
-                            Tienes privilegios asignados para gestionar usuarios, roles, auditoría del sistema y diagnósticos avanzados de la plataforma.
+                            {{ t('app.dashboard.adminPanelDescription') }}
                         </p>
                     </div>
                     <router-link 
                         to="/admin" 
                         class="inline-flex items-center justify-between px-4 py-2.5 bg-yellow-600 hover:bg-yellow-500 text-white rounded-xl text-sm font-medium transition-colors shadow-sm group"
                     >
-                        <span>Acceder al Panel Admin</span>
+                        <span>{{ t('app.dashboard.accessAdminPanel') }}</span>
                         <ArrowRightIcon class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                     </router-link>
                 </div>
@@ -130,14 +132,14 @@ const isAdmin = computed(() => {
                 <!-- Tarjeta de Bienvenida / Info del Boilerplate -->
                 <div class="bg-white dark:bg-slate-800/60 p-6 rounded-2xl border border-slate-200 dark:border-slate-700/60 shadow-sm flex flex-col justify-between space-y-4">
                     <div>
-                        <span class="px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold rounded-full">Boilerplate Ready</span>
-                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-3">Explora el Código y Estructura</h2>
+                        <span class="px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold rounded-full">{{ t('app.dashboard.boilerplateReady') }}</span>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-3">{{ t('app.dashboard.exploreCodeTitle') }}</h2>
                         <p class="text-slate-500 dark:text-slate-400 text-xs mt-1 leading-relaxed">
-                            Este entorno demuestra buenas prácticas de desarrollo Full-Stack, separación de responsabilidades, componentes reutilizables y diseño responsivo.
+                            {{ t('app.dashboard.exploreCodeDescription') }}
                         </p>
                     </div>
                     <div class="flex items-center gap-3 pt-2">
-                        <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Vue 3 + Tailwind CSS + Pinia</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">{{ t('app.dashboard.stackFrontend') }}</span>
                     </div>
                 </div>
 
@@ -147,23 +149,23 @@ const isAdmin = computed(() => {
                         <div class="flex items-center justify-between">
                             <span class="px-2.5 py-1 bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold rounded-full flex items-center gap-1.5">
                                 <GithubIcon class="w-4 h-4 text-slate-700 dark:text-slate-200" />
-                                Open Source
+                                {{ t('app.dashboard.openSource') }}
                             </span>
                         </div>
-                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-3">Boilerplate Node 2026</h2>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-3">{{ t('app.dashboard.repoTitle') }}</h2>
                         <p class="text-slate-500 dark:text-slate-400 text-xs mt-1 leading-relaxed">
-                            Explora el código fuente del backend, configuraciones de PostgreSQL, middleware de auditoría y arquitectura modular.
+                            {{ t('app.dashboard.repoDescription') }}
                         </p>
                     </div>
                     <div class="flex items-center justify-between pt-2">
-                        <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Node.js + Express</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">{{ t('app.dashboard.stackBackend') }}</span>
                         <a 
                             href="https://github.com/petrix12/boilerplate-node-2026" 
                             target="_blank" 
                             rel="noopener noreferrer"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-700/50 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-lg transition-colors"
                         >
-                            Ver Repositorio
+                            {{ t('app.dashboard.viewRepository') }}
                             <ArrowTopRightOnSquareIcon class="w-3.5 h-3.5" />
                         </a>
                     </div>

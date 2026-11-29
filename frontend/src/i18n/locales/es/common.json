@@ -1,0 +1,41 @@
+{
+  "app": {
+    "loading": "Cargando...",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "back": "Volver",
+    "search": "Buscar",
+    "actions": "Acciones",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "yes": "Sí",
+    "no": "No",
+    "success": "Éxito",
+    "error": "Error",
+    "warning": "Atención",
+    "language": "Idioma",
+    "spanish": "Español",
+    "english": "English",
+    "or": "O",
+    "understood": "Entendido",
+    "connecting": "Conectando..."
+  },
+  "footer": {
+    "about": "Quiénes Somos",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "cookies": "Cookies",
+    "contact": "Contacto",
+    "dataDeletion": "Eliminación de datos",
+    "rights": "Todos los derechos reservados."
+  },
+  "cookie": {
+    "title": "Uso de cookies",
+    "body": "Utilizamos cookies técnicas necesarias para el funcionamiento del sitio.",
+    "accept": "Aceptar",
+    "more": "Más información"
+  }
+}

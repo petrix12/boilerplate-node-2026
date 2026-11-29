@@ -1,6 +1,7 @@
 <!-- src/views/admin/UsersAdminView.vue -->
 <script setup>
-import { h, ref, onMounted } from 'vue';
+import { h, ref, onMounted, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { TrashIcon, UserGroupIcon, PencilSquareIcon, PlusIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline';
 import { userService, roleService } from '@/services';
 import { useAuthStore } from '@/stores/auth.store';
@@ -11,6 +12,7 @@ import UserRoleModal from '@/components/admin/UserRoleModal.vue';
 import UserFormModal from '@/components/admin/UserFormModal.vue';
 
 const authStore = useAuthStore();
+const { t, locale } = useI18n();
 
 // --- ESTADOS GENERALES Y TABLA ---
 const users = ref([]);
@@ -86,12 +88,12 @@ const openUserModal = (user = null) => {
 const confirmDeleteUser = async (user) => {
     const isDarkTheme = document.documentElement.classList.contains('dark');
     const result = await getSwalTheme().fire({
-        title: '¿Eliminar usuario?',
-        html: `Estás a punto de eliminar a <strong>${user.name}</strong>.<br><span class="text-xs text-slate-400">Esta acción no se puede deshacer.</span>`,
+        title: t('app.admin.users.deleteConfirmTitle'),
+        html: `${t('app.admin.users.deleteConfirmLead', { name: user.name })}<br><span class="text-xs text-slate-400">${t('app.admin.users.deleteConfirmIrreversible')}</span>`,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar',
+        confirmButtonText: t('app.admin.common.yesDelete'),
+        cancelButtonText: t('common.app.cancel'),
         customClass: {
             popup: isDarkTheme ? 'rounded-xl border border-slate-700 shadow-2xl' : 'rounded-xl border border-slate-200 shadow-2xl',
             confirmButton: 'px-4 py-2 rounded-lg font-medium text-sm bg-red-600 hover:bg-red-500 text-white transition-colors mr-3',
@@ -105,8 +107,8 @@ const confirmDeleteUser = async (user) => {
         try {
             await userService.deleteUser(user.id);
             getSwalTheme().fire({
-                title: '¡Eliminado!',
-                text: 'El usuario ha sido eliminado correctamente.',
+                title: t('app.admin.common.deletedTitle'),
+                text: t('app.admin.users.deleteSuccessText'),
                 icon: 'success',
                 timer: 2000,
                 showConfirmButton: false
@@ -114,8 +116,8 @@ const confirmDeleteUser = async (user) => {
             await fetchUsers(pagination.value.page);
         } catch (err) {
             getSwalTheme().fire({
-                title: 'Error',
-                text: err.response?.data?.message || 'Error al intentar eliminar el usuario',
+                title: t('common.app.error'),
+                text: err.response?.data?.message || t('app.admin.users.deleteErrorText'),
                 icon: 'error'
             });
         }
@@ -133,8 +135,9 @@ const getRoleBadgeClass = (role) => {
 };
 
 const formatDate = (dateStr) => {
-    if (!dateStr) return 'N/A';
-    return new Date(dateStr).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+    if (!dateStr) return t('app.admin.common.notAvailable');
+    const dateLocale = locale.value === 'es' ? 'es-ES' : 'en-US';
+    return new Date(dateStr).toLocaleDateString(dateLocale, { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 const fetchAvailableRoles = async () => {
@@ -147,14 +150,14 @@ const fetchAvailableRoles = async () => {
     }
 };
 
-const columns = [
+const columns = computed(() => [
     {
         accessorKey: 'name',
         header: () => h('div', { 
             class: 'cursor-pointer hover:text-slate-900 dark:hover:text-white flex items-center space-x-1 select-none',
             onClick: () => handleSort('name') 
         }, [
-            h('span', {}, 'Usuario'),
+            h('span', {}, t('app.admin.users.columnUser')),
             h('span', { class: 'inline-flex flex-col text-[10px] leading-none ml-1' }, [
                 h('span', { class: sortBy.value === 'name' && sortOrder.value === 'asc' ? 'text-emerald-500 font-bold' : 'text-slate-400' }, '▲'),
                 h('span', { class: sortBy.value === 'name' && sortOrder.value === 'desc' ? 'text-emerald-500 font-bold' : 'text-slate-400' }, '▼')
@@ -177,11 +180,11 @@ const columns = [
     },
     {
         accessorKey: 'roles',
-        header: 'Roles Asignados',
+        header: t('app.admin.users.columnRoles'),
         cell: ({ row }) => {
             const user = row.original;
             if (!user.roles || user.roles.length === 0) {
-                return h('span', { class: 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-600' }, 'Sin permisos (Guest)');
+                return h('span', { class: 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-600' }, t('app.admin.users.noPermissions'));
             }
             return h('div', { class: 'flex flex-wrap gap-1.5' }, user.roles.map(role => 
                 h('span', { class: `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getRoleBadgeClass(role)}` }, role)
@@ -194,7 +197,7 @@ const columns = [
             class: 'cursor-pointer hover:text-slate-900 dark:hover:text-white flex items-center space-x-1 select-none',
             onClick: () => handleSort('createdAt') 
         }, [
-            h('span', {}, 'Fecha Registro'),
+            h('span', {}, t('app.admin.users.columnRegisteredAt')),
             h('span', { class: 'inline-flex flex-col text-[10px] leading-none ml-1' }, [
                 h('span', { class: sortBy.value === 'createdAt' && sortOrder.value === 'asc' ? 'text-emerald-500 font-bold' : 'text-slate-400' }, '▲'),
                 h('span', { class: sortBy.value === 'createdAt' && sortOrder.value === 'desc' ? 'text-emerald-500 font-bold' : 'text-slate-400' }, '▼')
@@ -204,7 +207,7 @@ const columns = [
     },
     {
         id: 'actions',
-        header: () => h('div', { class: 'text-right w-full' }, 'Acciones'),
+        header: () => h('div', { class: 'text-right w-full' }, t('app.admin.common.actions')),
         cell: ({ row }) => {
             const user = row.original;
             const buttons = [];
@@ -212,7 +215,7 @@ const columns = [
             if (authStore.hasPermission('users:update')) {
                 buttons.push(h('button', {
                     onClick: () => openUserModal(user),
-                    title: 'Editar datos del usuario',
+                    title: t('app.admin.users.editUserTitle'),
                     class: 'h-9 w-9 inline-flex items-center justify-center bg-slate-100 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-600 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all cursor-pointer'
                 }, [h(PencilSquareIcon, { class: 'w-4 h-4' })]));
             }
@@ -220,7 +223,7 @@ const columns = [
             if (authStore.hasPermission('users:delete')) {
                 buttons.push(h('button', {
                     onClick: () => confirmDeleteUser(user),
-                    title: 'Eliminar usuario',
+                    title: t('app.admin.users.deleteUserTitle'),
                     class: 'h-9 w-9 inline-flex items-center justify-center bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-white rounded-lg transition-all cursor-pointer'
                 }, [h(TrashIcon, { class: 'w-4 h-4' })]));
             }
@@ -228,7 +231,7 @@ const columns = [
             if (authStore.hasPermission('roles:update')) {
                 buttons.push(h('button', {
                     onClick: () => openRoleModal(user),
-                    title: 'Editar Roles',
+                    title: t('app.admin.users.editRolesTitle'),
                     class: 'h-9 px-3 inline-flex items-center justify-center bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500 hover:text-white rounded-lg transition-all cursor-pointer'
                 }, [h(UserGroupIcon, { class: 'w-4 h-4' })]));
             }
@@ -236,7 +239,7 @@ const columns = [
             return h('div', { class: 'flex items-center justify-end space-x-2 w-full' }, buttons);
         }
     }
-];
+]);
 
 onMounted(() => {
     fetchUsers();
@@ -246,10 +249,10 @@ onMounted(() => {
 
 <template>
     <PageLayout 
-        title="Gestión de Usuarios" 
-        description="Administra los permisos y accesos de la plataforma en tiempo real."
+        :title="t('app.admin.users.title')" 
+        :description="t('app.admin.users.description')"
         :backTo="'/admin'"
-        backText="Volver al Panel Admin"
+        :backText="t('app.admin.backToAdmin')"
     >
         <template #actions>
             <button
@@ -258,7 +261,7 @@ onMounted(() => {
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl transition-colors shadow-lg shadow-emerald-600/35 shrink-0 cursor-pointer"
             >
                 <PlusIcon class="w-5 h-5" />
-                Nuevo Usuario
+                {{ t('app.admin.users.newUser') }}
             </button>
         </template>
 
@@ -277,7 +280,7 @@ onMounted(() => {
                         v-model="searchQuery"
                         @input="handleSearch"
                         type="text"
-                        placeholder="Buscar por nombre o correo electrónico..."
+                        :placeholder="t('app.admin.users.searchPlaceholder')"
                         class="w-full bg-white dark:bg-slate-900/50 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg pl-10 pr-4 py-2.5 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors"
                     />
                     <MagnifyingGlassIcon class="w-5 h-5 text-slate-400 absolute left-3 top-3" />

@@ -1,0 +1,18 @@
+{
+  "privacy": {
+    "title": "Política de Privacidad",
+    "intro": "Esta política describe cómo tratamos tus datos personales en esta aplicación."
+  },
+  "terms": {
+    "title": "Términos de Uso",
+    "intro": "Al utilizar esta aplicación aceptas estos términos y condiciones."
+  },
+  "cookies": {
+    "title": "Política de Cookies",
+    "intro": "Utilizamos cookies técnicas necesarias para el funcionamiento del servicio."
+  },
+  "dataDeletion": {
+    "title": "Eliminación de datos",
+    "intro": "Puedes solicitar la eliminación de tu cuenta y datos asociados contactándonos."
+  }
+}

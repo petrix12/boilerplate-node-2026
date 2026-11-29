@@ -1,0 +1,17 @@
+{
+  "dashboard": "Dashboard",
+  "profile": "Configuración",
+  "adminPanel": "Panel Admin",
+  "users": "Usuarios",
+  "roles": "Roles",
+  "audit": "Auditoría",
+  "systemLogs": "Logs del sistema",
+  "aiDiagnostic": "Diagnóstico IA",
+  "logout": "Cerrar sesión",
+  "connectedAs": "Conectado como",
+  "themeLight": "Modo claro",
+  "themeDark": "Modo oscuro",
+  "home": "Inicio",
+  "login": "Iniciar sesión",
+  "register": "Registrarse"
+}

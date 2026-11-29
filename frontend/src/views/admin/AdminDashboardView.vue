@@ -1,10 +1,12 @@
 <!-- src/views/admin/AdminDashboardView.vue -->
 <script setup>
     import { computed } from 'vue';
+    import { useI18n } from 'vue-i18n';
     import { useAuthStore } from '@/stores/auth.store';
     import { UsersIcon, ShieldCheckIcon, DocumentChartBarIcon, CpuChipIcon } from '@heroicons/vue/24/outline';
     import PageLayout from '@/components/common/PageLayout.vue';
 
+    const { t } = useI18n();
     const authStore = useAuthStore();
 
     const isAiActive = computed(() => authStore.aiDiagnosticActive);
@@ -12,10 +14,10 @@
 
 <template>
     <PageLayout 
-        title="Panel de Administración" 
-        description="Gestiona la configuración global de la plataforma, accesos y permisos."
+        :title="t('app.admin.dashboard.title')" 
+        :description="t('app.admin.dashboard.description')"
         :backTo="'/dashboard'"
-        backText="Volver al Dashboard"
+        :backText="t('app.admin.backToDashboard')"
     >
         <!-- Grid de Accesos Directos a Módulos Admin (Cada uno con su identidad de color intacta) -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -29,10 +31,10 @@
                     <div class="p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl group-hover:scale-110 transition-transform">
                         <UsersIcon class="w-6 h-6" />
                     </div>
-                    <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-full">Activo</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-full">{{ t('app.admin.common.active') }}</span>
                 </div>
-                <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">Gestión de Usuarios</h2>
-                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">Creación, edición de datos personales, asignación de roles y eliminación.</p>
+                <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">{{ t('app.admin.dashboard.usersCardTitle') }}</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">{{ t('app.admin.dashboard.usersCardDescription') }}</p>
             </router-link>
 
             <!-- Módulo: Roles y Permisos -->
@@ -44,10 +46,10 @@
                     <div class="p-3 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-xl group-hover:scale-110 transition-transform">
                         <ShieldCheckIcon class="w-6 h-6" />
                     </div>
-                    <span class="text-xs font-semibold px-2.5 py-1 bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 rounded-full">Dev / Config</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 rounded-full">{{ t('app.admin.dashboard.rolesBadge') }}</span>
                 </div>
-                <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-purple-500 dark:group-hover:text-purple-400 transition-colors">Roles y Permisos</h2>
-                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">Administración de la tabla de roles globales del sistema (CRUD de Roles).</p>
+                <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-purple-500 dark:group-hover:text-purple-400 transition-colors">{{ t('app.admin.dashboard.rolesCardTitle') }}</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">{{ t('app.admin.dashboard.rolesCardDescription') }}</p>
             </router-link>
 
             <!-- Módulo: Logs de Auditoría / Sistema -->
@@ -59,10 +61,10 @@
                     <div class="p-3 bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 rounded-xl group-hover:scale-110 transition-transform">
                         <DocumentChartBarIcon class="w-6 h-6" />
                     </div>
-                    <span class="text-xs font-semibold px-2.5 py-1 bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20 rounded-full">Sistema</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20 rounded-full">{{ t('app.admin.common.system') }}</span>
                 </div>
-                <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">Auditoría / Logs</h2>
-                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">Historial de cambios críticos y acciones de los administradores.</p>
+                <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">{{ t('app.admin.dashboard.auditCardTitle') }}</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">{{ t('app.admin.dashboard.auditCardDescription') }}</p>
             </router-link>
 
             <!-- Módulo: Diagnóstico del Sistema por IA -->
@@ -75,10 +77,10 @@
                     <div class="p-3 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl group-hover:scale-110 transition-transform">
                         <CpuChipIcon class="w-6 h-6" />
                     </div>
-                    <span class="text-xs font-semibold px-2.5 py-1 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 rounded-full">IA Activa</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 rounded-full">{{ t('app.admin.dashboard.aiBadge') }}</span>
                 </div>
-                <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">Diagnóstico del Sistema por IA</h2>
-                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">Análisis inteligente del estado, salud y seguridad global.</p>
+                <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{{ t('app.admin.dashboard.aiCardTitle') }}</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">{{ t('app.admin.dashboard.aiCardDescription') }}</p>
             </router-link>
 
         </div>

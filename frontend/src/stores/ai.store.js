@@ -2,6 +2,9 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { aiService } from '@/services/ai.service';
+import { i18n } from '@/i18n';
+
+const t = (key) => i18n.global.t(key);
 
 export const useAIStore = defineStore('ai', () => {
     // Estados de Diagnóstico
@@ -12,7 +15,7 @@ export const useAIStore = defineStore('ai', () => {
 
     // Estados del Chat Flotante
     const messages = ref([
-        { role: 'assistant', content: '¡Hola! Soy tu asistente técnico del boilerplate. ¿En qué te puedo ayudar hoy?' }
+        { role: 'assistant', content: t('app.ai.greeting') }
     ]);
     const loadingChat = ref(false);
     const errorChat = ref(null);
@@ -28,7 +31,7 @@ export const useAIStore = defineStore('ai', () => {
             report.value = response.data;
             timestamp.value = new Date().toISOString();
         } catch (err) {
-            errorDiagnostic.value = err.response?.data?.message || 'Error al conectar con el servicio de diagnóstico.';
+            errorDiagnostic.value = err.response?.data?.message || t('app.ai.diagnosticConnectError');
             throw err;
         } finally {
             loadingDiagnostic.value = false;
@@ -47,8 +50,8 @@ export const useAIStore = defineStore('ai', () => {
             const response = await aiService.askAssistant(text);
             messages.value.push({ role: 'assistant', content: response.data.reply });
         } catch (err) {
-            errorChat.value = err.response?.data?.message || 'No he podido procesar tu respuesta.';
-            messages.value.push({ role: 'assistant', content: 'Lo siento, ha ocurrido un error al comunicarme con el servidor de IA.' });
+            errorChat.value = err.response?.data?.message || t('app.ai.chatProcessError');
+            messages.value.push({ role: 'assistant', content: t('app.ai.chatServerError') });
         } finally {
             loadingChat.value = false;
         }
@@ -59,10 +62,10 @@ export const useAIStore = defineStore('ai', () => {
         timestamp,
         loadingDiagnostic,
         errorDiagnostic,
-        fetchDiagnostic,
         messages,
         loadingChat,
         errorChat,
-        sendMessage
+        fetchDiagnostic,
+        sendMessage,
     };
 });

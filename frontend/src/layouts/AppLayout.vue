@@ -1,15 +1,19 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth.store';
 import AppNavbar from '@/components/AppNavbar.vue';
 import AIChatWidget from '@/components/common/AIChatWidget.vue';
 
 const route = useRoute();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
-// Extrae el título definido en los meta de la ruta actual
-const pageTitle = computed(() => route.meta.title || 'Dashboard');
+const pageTitle = computed(() => {
+    if (route.meta.titleKey) return t(route.meta.titleKey);
+    return route.meta.title || t('nav.dashboard');
+});
 
 // Verificamos si la funcionalidad de IA está activa en el sistema/usuario
 const isAiActive = computed(() => authStore.aiDiagnosticActive);

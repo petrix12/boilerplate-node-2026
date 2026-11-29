@@ -1,16 +1,19 @@
 <!-- src/views/admin/SystemDiagnosticView.vue -->
 <script setup>
 import { computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAIStore } from '@/stores/ai.store';
 import { SparklesIcon } from '@heroicons/vue/24/outline';
 import PageLayout from '@/components/common/PageLayout.vue';
 
+const { t, locale } = useI18n();
 const diagnosticStore = useAIStore();
 
 const formattedTimestamp = computed(() => {
     if (!diagnosticStore.timestamp) return '';
     const date = new Date(diagnosticStore.timestamp);
-    return date.toLocaleString();
+    const dateLocale = locale.value === 'es' ? 'es-ES' : 'en-US';
+    return date.toLocaleString(dateLocale);
 });
 
 onMounted(async () => {
@@ -42,10 +45,10 @@ const getSecurityColor = (status) => {
 
 <template>
     <PageLayout 
-        title="Diagnóstico del Sistema por IA" 
-        description="Análisis inteligente del estado global, salud y seguridad de la aplicación."
+        :title="t('app.admin.diagnostic.title')" 
+        :description="t('app.admin.diagnostic.description')"
         :backTo="'/admin'"
-        backText="Volver al Panel Admin"
+        :backText="t('app.admin.backToAdmin')"
     >
         <!-- Slot para Botones de Acción (Generar Nuevo Diagnóstico) -->
         <template #actions>
@@ -56,7 +59,7 @@ const getSecurityColor = (status) => {
             >
                 <span v-if="diagnosticStore.loading" class="animate-spin text-lg">⏳</span>
                 <SparklesIcon v-else class="w-5 h-5" />
-                <span>{{ diagnosticStore.loading ? 'Analizando infraestructura...' : 'Generar Nuevo Diagnóstico' }}</span>
+                <span>{{ diagnosticStore.loading ? t('app.admin.diagnostic.generating') : t('app.admin.diagnostic.generateNew') }}</span>
             </button>
         </template>
 
@@ -70,7 +73,7 @@ const getSecurityColor = (status) => {
 
             <!-- Timestamp de última consulta -->
             <div v-if="diagnosticStore.timestamp" class="bg-white dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 px-4 py-3 rounded-xl flex items-center justify-between text-sm backdrop-blur-sm shadow-sm">
-                <span class="text-slate-500 dark:text-slate-400">Último diagnóstico generado: <strong class="text-slate-900 dark:text-slate-200">{{ formattedTimestamp }}</strong></span>
+                <span class="text-slate-500 dark:text-slate-400">{{ t('app.admin.diagnostic.lastGenerated') }} <strong class="text-slate-900 dark:text-slate-200">{{ formattedTimestamp }}</strong></span>
             </div>
 
             <!-- Report Container -->
@@ -78,31 +81,31 @@ const getSecurityColor = (status) => {
                 <!-- Tarjetas de Estado General -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                     <div class="bg-white dark:bg-slate-800/60 p-4 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700/60 flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Global</span>
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{{ t('app.admin.diagnostic.statusGlobal') }}</span>
                         <div class="text-base sm:text-lg font-bold capitalize mt-2" :class="getStatusColor(diagnosticStore.report.globalStatus)">
                             {{ diagnosticStore.report.globalStatus }}
                         </div>
                     </div>
                     <div class="bg-white dark:bg-slate-800/60 p-4 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700/60 flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Backend</span>
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{{ t('app.admin.diagnostic.statusBackend') }}</span>
                         <div class="text-base sm:text-lg font-bold capitalize mt-2" :class="getStatusColor(diagnosticStore.report.backendStatus)">
                             {{ diagnosticStore.report.backendStatus }}
                         </div>
                     </div>
                     <div class="bg-white dark:bg-slate-800/60 p-4 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700/60 flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Frontend</span>
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{{ t('app.admin.diagnostic.statusFrontend') }}</span>
                         <div class="text-base sm:text-lg font-bold capitalize mt-2" :class="getStatusColor(diagnosticStore.report.frontendStatus)">
                             {{ diagnosticStore.report.frontendStatus }}
                         </div>
                     </div>
                     <div class="bg-white dark:bg-slate-800/60 p-4 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700/60 flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Base de Datos</span>
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{{ t('app.admin.diagnostic.statusDatabase') }}</span>
                         <div class="text-base sm:text-lg font-bold capitalize mt-2" :class="getStatusColor(diagnosticStore.report.databaseStatus)">
                             {{ diagnosticStore.report.databaseStatus }}
                         </div>
                     </div>
                     <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-800/60 p-4 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700/60 flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Seguridad</span>
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{{ t('app.admin.diagnostic.statusSecurity') }}</span>
                         <div class="text-base sm:text-lg font-bold capitalize mt-2" :class="getSecurityColor(diagnosticStore.report.securityStatus)">
                             {{ diagnosticStore.report.securityStatus }}
                         </div>
@@ -113,7 +116,7 @@ const getSecurityColor = (status) => {
                 <div class="bg-white dark:bg-slate-800/60 p-6 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700/60 backdrop-blur-sm">
                     <h2 class="text-base font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
                         <DocumentTextIcon class="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                        Resumen Ejecutivo
+                        {{ t('app.admin.diagnostic.executiveSummary') }}
                     </h2>
                     <p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm">{{ diagnosticStore.report.summary }}</p>
                 </div>
@@ -124,23 +127,23 @@ const getSecurityColor = (status) => {
                     <div class="bg-white dark:bg-slate-800/60 p-6 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700/60 backdrop-blur-sm flex flex-col">
                         <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                             <CpuChipIcon class="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                            Análisis Detallado
+                            {{ t('app.admin.diagnostic.detailedAnalysis') }}
                         </h3>
                         <ul class="space-y-3 text-sm text-slate-700 dark:text-slate-300 flex-1">
                             <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700/40">
-                                <strong class="text-slate-900 dark:text-white block mb-0.5">Backend:</strong> 
+                                <strong class="text-slate-900 dark:text-white block mb-0.5">{{ t('app.admin.diagnostic.statusBackend') }}:</strong> 
                                 <span class="text-slate-600 dark:text-slate-300">{{ diagnosticStore.report.details.backend }}</span>
                             </li>
                             <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700/40">
-                                <strong class="text-slate-900 dark:text-white block mb-0.5">Frontend:</strong> 
+                                <strong class="text-slate-900 dark:text-white block mb-0.5">{{ t('app.admin.diagnostic.statusFrontend') }}:</strong> 
                                 <span class="text-slate-600 dark:text-slate-300">{{ diagnosticStore.report.details.frontend }}</span>
                             </li>
                             <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700/40">
-                                <strong class="text-slate-900 dark:text-white block mb-0.5">Base de Datos:</strong> 
+                                <strong class="text-slate-900 dark:text-white block mb-0.5">{{ t('app.admin.diagnostic.statusDatabase') }}:</strong> 
                                 <span class="text-slate-600 dark:text-slate-300">{{ diagnosticStore.report.details.database }}</span>
                             </li>
                             <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700/40">
-                                <strong class="text-slate-900 dark:text-white block mb-0.5">Seguridad:</strong> 
+                                <strong class="text-slate-900 dark:text-white block mb-0.5">{{ t('app.admin.diagnostic.statusSecurity') }}:</strong> 
                                 <span class="text-slate-600 dark:text-slate-300">{{ diagnosticStore.report.details.security }}</span>
                             </li>
                         </ul>
@@ -150,7 +153,7 @@ const getSecurityColor = (status) => {
                     <div class="bg-white dark:bg-slate-800/60 p-6 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700/60 backdrop-blur-sm flex flex-col">
                         <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                             <CheckCircleIcon class="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                            Recomendaciones de Acción
+                            {{ t('app.admin.diagnostic.recommendations') }}
                         </h3>
                         <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300 flex-1">
                             <li v-for="(rec, index) in diagnosticStore.report.recommendations" :key="index" class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700/40">

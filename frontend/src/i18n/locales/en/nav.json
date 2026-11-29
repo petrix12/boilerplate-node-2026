@@ -1,0 +1,17 @@
+{
+  "dashboard": "Dashboard",
+  "profile": "Settings",
+  "adminPanel": "Admin panel",
+  "users": "Users",
+  "roles": "Roles",
+  "audit": "Audit",
+  "systemLogs": "System logs",
+  "aiDiagnostic": "AI diagnostic",
+  "logout": "Sign out",
+  "connectedAs": "Signed in as",
+  "themeLight": "Light mode",
+  "themeDark": "Dark mode",
+  "home": "Home",
+  "login": "Sign in",
+  "register": "Sign up"
+}
