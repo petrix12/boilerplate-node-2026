@@ -30,7 +30,8 @@ export default defineConfig({
                     { text: '⚙️ Desarrollo del Backend', link: '/p08_backend' },
                     { text: '🔌 Endpoints', link: '/p09_endpoints' },
                     { text: '💻 Desarrollo del Frontend', link: '/p10_frontend' },
-                    { text: '📋 Aplicación para documentación', link: '/p11_app_documentacion' }
+                    { text: '📋 Aplicación para documentación', link: '/p11_app_documentacion' },
+                    { text: '🌐 Multi-idioma (ES / EN)', link: '/p12_i18n' }
                 ]
             },
             {

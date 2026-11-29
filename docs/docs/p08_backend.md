@@ -27,6 +27,7 @@
         password           String
         isActive           Boolean    @default(true)
         avatarUrl          String?
+        locale             String     @default("es") // Preferencia de idioma: es | en
         createdAt          DateTime   @default(now())
         updatedAt          DateTime   @updatedAt
         roles              UserRole[]
@@ -4142,3 +4143,9 @@
     </body>
     </html>  
     ```
+
+## 🌐 Multi-idioma (i18next)
+
++ El backend usa **i18next** + `Accept-Language` para mensajes API y emails.
++ Campo Prisma `User.locale` (default `es`) y variables `APP_DEFAULT_LOCALE`.
++ Guía completa: [Multi-idioma (ES / EN)](./p12_i18n).

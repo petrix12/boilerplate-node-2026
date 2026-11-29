@@ -14,6 +14,7 @@
     APP_NAME="NodeVue Boilerplate | Dev"
     APP_LOGO_URL=https://boilerplate-node-2026.vercel.app/logo.png
     APP_ENV=development
+    APP_DEFAULT_LOCALE=es
 
     # --- PRODUCCIÓN ---
     # APP_PORT=10000
@@ -22,6 +23,7 @@
     # APP_NAME="Node|Vue Boilerplate"
     # APP_LOGO_URL=https://boilerplate-node-2026.vercel.app/logo.png
     # APP_ENV=production
+    # APP_DEFAULT_LOCALE=es
 
 
     # ===========================================
@@ -165,10 +167,12 @@
     # Sin Docker
     # VITE_API_BASE_URL=http://localhost:3000/api/v1
     VITE_APP_NAME="NodeVue Boilerplate | Dev"
+    VITE_APP_DEFAULT_LOCALE=es
 
     # --- PRODUCCIÓN --
     # VITE_API_BASE_URL=https://tu-proyecto.onrender.com/api/v1
     # VITE_APP_NAME="Node|Vue Boilerplate"
+    # VITE_APP_DEFAULT_LOCALE=es
 
 
     # ===========================================

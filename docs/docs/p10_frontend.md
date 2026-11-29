@@ -79,6 +79,9 @@
 
     # Para tratar formato Markdown
     npm install marked
+
+    # Internacionalización de la UI (Composition API, legacy: false)
+    npm install vue-i18n
     ```
 2. Reconstruir el contenedor:
     ```bash
@@ -6011,3 +6014,10 @@
             </div>
         </template>       
         ```
+
+## 🌐 Multi-idioma (vue-i18n)
+
++ La UI usa **vue-i18n** v11 con catálogos en `frontend/src/i18n/`.
++ Selector escalable: `LocaleSwitcher.vue` (select alimentado por `LOCALE_META`).
++ Preferencia de usuario en perfil + `Accept-Language` hacia la API.
++ Guía completa: [Multi-idioma (ES / EN)](./p12_i18n).

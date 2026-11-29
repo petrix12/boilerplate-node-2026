@@ -146,29 +146,25 @@
         {"status":"success","data":{"user":{"id":"9ec12865-9968-4148-9f23-427c062b61ad","email":"test@example.com","name":"Pedro Bazó","avatarUrl":null,"roles":[],"createdAt":"2026-09-11T14:33:04.929Z"}}}
         ```
 3. Actualizar Perfil Propio (PUT `/api/v1/users/profile`):
+    + Además de `name` / contraseña, acepta `locale` (`es` \| `en`) como preferencia de idioma persistida en BD.
     ```bash
     curl -i -X PUT http://localhost:3000/api/v1/users/profile \
         -H "Authorization: Bearer $TOKEN" \
         -H "Content-Type: application/json" \
+        -H "Accept-Language: es" \
         -d '{
-            "name": "Pedro Bazó Updated"
+            "name": "Pedro Bazó Updated",
+            "locale": "en"
         }'    
     ```
-    + Output:
+    + Output (ejemplo):
         ```bash
         HTTP/1.1 200 OK
-        X-Powered-By: Express
-        Vary: Origin
-        Access-Control-Allow-Credentials: true
         Content-Type: application/json; charset=utf-8
-        Content-Length: 239
-        ETag: W/"ef-+h5Ev2dALvVipCh4DzgXbZ7Mbp4"
-        Date: Fri, 11 Sep 2026 14:48:53 GMT
-        Connection: keep-alive
-        Keep-Alive: timeout=5
 
-        {"status":"success","message":"Perfil actualizado correctamente","data":{"user":{"id":"9ec12865-9968-4148-9f23-427c062b61ad","name":"Pedro Bazó Updated","email":"test@example.com","avatarUrl":null,"createdAt":"2026-09-11T14:33:04.929Z"}}}
+        {"status":"success","message":"Profile updated successfully","data":{"user":{"id":"9ec12865-9968-4148-9f23-427c062b61ad","name":"Pedro Bazó Updated","email":"test@example.com","avatarUrl":null,"locale":"en","createdAt":"2026-09-11T14:33:04.929Z"}}}
         ```
+    + El mensaje de respuesta sigue `Accept-Language` / i18next. Detalle completo en [Multi-idioma](./p12_i18n).
 4. Subir Avatar (POST `/api/v1/users/avatar`):
     ```bash
     curl -i -X POST http://localhost:3000/api/v1/users/avatar \

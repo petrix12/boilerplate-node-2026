@@ -46,6 +46,7 @@
         + APP_PORT: `10000`
         + APP_URL: `https://boilerplate-node.onrender.com`
         + APP_ENV: `production`
+        + APP_DEFAULT_LOCALE: `es` (o `en` según el mercado del despliegue)
         + DB_URL: `postgresql://<USER>.<PROJECT_REF>:<ENCODED_PASSWORD>@<POOLER_HOST>:6543/<DATABASE_NAME>?pgbouncer=true`
         + DB_DIRECT_URL: `postgresql://<USER>.<PROJECT_REF>:<ENCODED_PASSWORD>@<POOLER_HOST>:5432/<DATABASE_NAME>`
     + Haz clic en `Deploy Web Service`.

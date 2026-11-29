@@ -175,4 +175,19 @@
 
 ## 💻 Pruebas en el Frontend
 
++ El frontend valida calidad con lint (oxlint + eslint). En CI se ejecuta también `npm run build`.
+
+## 🌐 Notas sobre i18n en pruebas
+
++ Preferir asertar por **status HTTP** y campos estables (`status`, `token`, `user.locale`), no por el texto traducido del `message`.
++ Enviar `Accept-Language: es` o `en` en las peticiones de integración cuando se quiera fijar el idioma de la respuesta.
++ Si `MAIL_ENABLE_VERIFICATION=true`, los tests de login deben crear usuarios ya verificados (p. ej. seed directo con Prisma) para no depender del SMTP.
++ Detalle de la capa multi-idioma: [p12_i18n](./p12_i18n).
+
+## 🤖 CI (GitHub Actions)
+
++ Workflow: `.github/workflows/ci.yml`
++ Jobs típicos: lint/build del frontend + tests del backend con PostgreSQL de servicio.
++ Comando local equivalente backend: `docker compose exec backend npm test`
+
 

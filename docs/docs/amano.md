@@ -67,7 +67,6 @@
 ## Tareas
 ### Pendientes
 + ◻️ Establecer politicas de seguridad en tablas de base de datos de supabase.
-+ ◻️ Multi-idiomas.
 + ◻️ Revisar la seguridad del backend.
 + ◻️ Seguridad y Hardening HTTP (Backend): helmet para configurar cabeceras HTTP seguras.
 + ◻️ Seguridad y Hardening HTTP (Backend): express-rate-limit para prevención de ataques de fuerza bruta en rutas críticas (/login, /register, /forgot-password).
@@ -80,6 +79,7 @@
 
 
 ### Terminadas
++ ✅ Multi-idiomas ES/EN (vue-i18n + i18next, default en .env, preferencia en BD vía perfil, Accept-Language).
 + ✅ CI básico (GitHub Actions): lint frontend + tests backend con PostgreSQL de servicio.
 + ✅ Pruebas mínimas backend: health, 404, auth integración y unitarias del contrato `authSession.util`.
 + ✅ Evaluado: no hace falta espejar 1:1 cada `*.routes.js` con un `*.service.js`; el contrato HTTP por dominio ya está alineado.

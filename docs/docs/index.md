@@ -11,6 +11,7 @@
 ## 🔌 [Endpoints](p09_endpoints)
 ## 💻 [Desarrollo del Frontend](p10_frontend)
 ## 📋 [Aplicación para documentación](p11_app_documentacion)
+## 🌐 [Multi-idioma (ES / EN)](p12_i18n)
 ---
 ## 🔗 [URL de interes](r01_url)
 ## 🧪 [Pruebas unitarias](r02_test)
