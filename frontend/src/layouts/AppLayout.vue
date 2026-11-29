@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
-import Navbar from '@/components/Navbar.vue';
+import AppNavbar from '@/components/AppNavbar.vue';
 import AIChatWidget from '@/components/common/AIChatWidget.vue';
 
 const route = useRoute();
@@ -18,7 +18,7 @@ const isAiActive = computed(() => authStore.aiDiagnosticActive);
 <template>
     <div class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
         <!-- El Navbar permanece estático y vivo siempre -->
-        <Navbar :title="pageTitle" />
+        <AppNavbar :title="pageTitle" />
 
         <!-- Solo esta zona cambia dinámicamente según la ruta sin pestañeo -->
         <main class="flex-1 w-full">

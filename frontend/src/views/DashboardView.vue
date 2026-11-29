@@ -16,17 +16,10 @@ import {
 } from '@heroicons/vue/24/outline';
 
 const authStore = useAuthStore();
-const appName = import.meta.env.VITE_APP_NAME || 'Mi Aplicación';
-const currentYear = new Date().getFullYear();
 
 // Verificamos si el usuario tiene rol de administrador o dev
 const isAdmin = computed(() => {
     return authStore.userRoles?.some(role => ['admin', 'super-admin', 'Developer'].includes(role));
-});
-
-// Texto dinámico para el pie de página (vistas no administrativas)
-const footerText = computed(() => {
-    return `© ${currentYear} ${appName}. Todos los derechos reservados.`;
 });
 </script>
 

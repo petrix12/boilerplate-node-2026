@@ -60,8 +60,6 @@ const removeAvatar = async () => {
             await userService.deleteUserAvatarById(props.targetUser.id);
             userForm.value.avatarUrl = null;
             userForm.value.avatarFile = null;
-            props.targetUser.avatarUrl = null;
-            props.targetUser.avatar = null;
         } catch (err) {
             getSwalTheme().fire({
                 title: 'Error',
@@ -112,8 +110,6 @@ const processSelectedFile = async (file) => {
             const res = await userService.uploadUserAvatarById(props.targetUser.id, formData);
             const updatedAvatar = res.data?.user?.avatarUrl || URL.createObjectURL(file);
             userForm.value.avatarUrl = updatedAvatar;
-            props.targetUser.avatarUrl = updatedAvatar;
-            props.targetUser.avatar = updatedAvatar;
         } catch (err) {
             getSwalTheme().fire({
                 title: 'Error',
@@ -151,8 +147,8 @@ const saveUserData = async () => {
             if (userForm.value.password) payload.password = userForm.value.password;
 
             const res = await userService.updateUser(props.targetUser.id, payload);
-            props.targetUser.name = res.data.user.name;
-            props.targetUser.email = res.data.user.email;
+            userForm.value.name = res.data.user.name;
+            userForm.value.email = res.data.user.email;
 
             getSwalTheme().fire({
                 title: '¡Actualizado!',

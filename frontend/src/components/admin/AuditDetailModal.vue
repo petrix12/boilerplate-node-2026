@@ -28,7 +28,7 @@ const formatJsonDetails = (details) => {
     try {
         const parsed = typeof details === 'string' ? JSON.parse(details) : details;
         return JSON.stringify(parsed, null, 2);
-    } catch (e) {
+    } catch {
         return details;
     }
 };

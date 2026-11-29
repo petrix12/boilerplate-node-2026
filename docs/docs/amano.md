@@ -69,18 +69,22 @@
 + ◻️ Establecer politicas de seguridad en tablas de base de datos de supabase.
 + ◻️ Multi-idiomas.
 + ◻️ Revisar la seguridad del backend.
-+ ◻️ Seguridad y Hardening HTTP (Backend): helmet para configurar cabeceras HTTP seguras. | 
++ ◻️ Seguridad y Hardening HTTP (Backend): helmet para configurar cabeceras HTTP seguras.
 + ◻️ Seguridad y Hardening HTTP (Backend): express-rate-limit para prevención de ataques de fuerza bruta en rutas críticas (/login, /register, /forgot-password).
 + ◻️ Seguridad y Hardening HTTP (Backend): Desinfección de entrada contra inyecciones SQL / XSS y sanitización de payloads JSON.
-+ ◻️ Documentación & CI/CD (Swagger, .env.example, pruebas unitarias básicas).
-+ ◻️ Realizar pruebas unitarias.
++ ◻️ Documentación de API con OpenAPI/Swagger (opcional; no bloqueante mientras exista VitePress).
++ ◻️ Ampliar cobertura de pruebas (users, roles, permisos RBAC en endpoints).
 + ◻️ Asegurar que los endpoints en el backend se puedan ejecutar según los permisos que les corresponde.
-+ ◻️ Indicar la creación de los archivos README.md y LICENSE
 + ◻️ Ajustar detalles en subidas de avatar (que el backend y el frontend soliciten el mismo peso, mensajes más claros).
-+ ◻️ Casar bien esta ruta del backend backend/src/routes con esta del frontend frontend/src/services (hacer backend y el frontend queden bien sincronizados).
++ ◻️ CD (deploy automático a staging/producción) — separado del CI de lint/test.
 
 
 ### Terminadas
++ ✅ CI básico (GitHub Actions): lint frontend + tests backend con PostgreSQL de servicio.
++ ✅ Pruebas mínimas backend: health, 404, auth integración y unitarias del contrato `authSession.util`.
++ ✅ Evaluado: no hace falta espejar 1:1 cada `*.routes.js` con un `*.service.js`; el contrato HTTP por dominio ya está alineado.
++ ✅ Crear backend/.env.example y frontend/.env.example
++ ✅ README.md y LICENSE en la raíz del proyecto.
 + ✅ Dockerización.
 + ✅ Refactorización de rutas y controladores en el backend.
 + ✅ Adecuar la aplicación para que sea mas general, por ejemplo cambiar familytree2026-backend por backend, adaptar la vista del home, etc.
@@ -99,7 +103,6 @@
 + ✅ Si el usuario ya esta registrado que no le permita registrarse otra vez, sino que lo notifique y lo mande al login.
 + ✅ Modalidad modo oscuro y modo claro.
 + ✅ Solicitar autenticación de email.
-+ ✅ Crear backend/.env.example y frontend/.env.example
 + ✅ Recuperar credenciales (¿Olvidó su password?).
 + ✅ Mejorar el layout.
 + ✅ Homologar tablas en vistas.

@@ -32,7 +32,6 @@ const saveUserRoles = async () => {
     saving.value = true;
     try {
         await userService.updateUserRoles(props.user.id, modalRoles.value);
-        props.user.roles = [...modalRoles.value];
         isOpen.value = false;
 
         getSwalTheme().fire({

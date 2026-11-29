@@ -1,14 +1,9 @@
 <!-- src/components/common/PageLayout.vue -->
 <script setup>
-import { computed } from 'vue';
 import { ChevronLeftIcon } from '@heroicons/vue/24/outline';
 import FooterComponent from '@/components/common/FooterComponent.vue';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Mi Aplicación';
-const currentYear = new Date().getFullYear();
-
-// 1. Asignamos los props a una constante para poder acceder a ellos
-const props = defineProps({
+defineProps({
     title: {
         type: String,
         required: true
@@ -29,18 +24,10 @@ const props = defineProps({
         type: Boolean,
         default: true
     },
-    isAdmin: { 
-        type: Boolean, 
-        default: true 
+    isAdmin: {
+        type: Boolean,
+        default: true
     }
-});
-
-// 2. Ahora 'props.isAdmin' ya está definido correctamente y es reactivo
-const footerText = computed(() => {
-    if (props.isAdmin) {
-        return `© ${currentYear} Panel de Administración. Todos los derechos reservados.`;
-    }
-    return `© ${currentYear} ${appName}. Todos los derechos reservados.`;
 });
 </script>
 
