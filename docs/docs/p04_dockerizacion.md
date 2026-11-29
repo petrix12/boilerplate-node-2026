@@ -150,7 +150,7 @@ Puedes usar herramientas como mkcert (la forma más recomendada y limpia para en
         ssl_ciphers HIGH:!aNULL:!MD5;
 
         location / {
-            proxy_pass http://boilerplate_docs:5173;
+            proxy_pass http://docs:5173;
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection "upgrade";
@@ -174,7 +174,7 @@ services:
       - "443:443"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
-      - ./:/etc/nginx/certs/
+      - ./certs:/etc/nginx/certs:ro
     depends_on:
       - frontend
       - backend
@@ -255,7 +255,7 @@ services:
     container_name: boilerplate_frontend
     restart: always
     environment:
-      - VITE_API_URL=https://boilerplate-localhost.com/api
+      - VITE_API_BASE_URL=https://boilerplate-localhost.com/api/v1
     volumes:
       - ./frontend:/usr/src/app
       - /usr/src/app/node_modules

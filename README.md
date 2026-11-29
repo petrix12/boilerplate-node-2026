@@ -15,7 +15,7 @@ Starter kit profesional desacoplado (Decoupled Architecture) para aplicaciones w
 
 ---
 
-## 📐 Arquitectura del Sistema[ Capa de Presentación ]       [ Capa de Aplicación / API ]      [ Capa de Persistencia y Archivos ]
+## 📐 Arquitectura del Sistema
 
 ```
 ┌─────────────────────────┐     ┌───────────────────────────┐     ┌─────────────────────────────────┐
@@ -52,178 +52,50 @@ Starter kit profesional desacoplado (Decoupled Architecture) para aplicaciones w
 
 ## ⚙️ Desarrollo Local con Docker
 
-1. Mapear el dominio local
-Edita tu archivo hosts (`/etc/hosts` en Linux/WSL o `C:\Windows\System32\drivers\etc\hosts` en Windows):
-```Plaintext
+Guía detallada (hosts, mkcert, Nginx): documentación VitePress → [Dockerización](docs/docs/p04_dockerizacion.md).
+
+### Checklist rápido
+
+1. **Hosts** (`/etc/hosts` o equivalente en Windows):
+
+```text
 127.0.0.1   boilerplate-localhost.com
+127.0.0.1   docs.boilerplate-localhost.com
 ```
 
-2. Configurar variables de entorno
-Crea el archivo `backend/.env` basándote en la configuración de Docker:
-```ini
-# ===========================================
-# 🚀 CONFIGURACIÓN DEL SERVIDOR BACKEND (APP)
-# ===========================================
+2. **Certificados TLS locales** (mkcert) en la carpeta `certs/`:
 
-# --- LOCAL ---
-APP_PORT=3000
-APP_URL=http://localhost:3000
-APP_INFRASTRUCTURE=Entorno de desarrollo local (Node.js nativo)
-APP_NAME="NodeVue Boilerplate | Dev"
-APP_LOGO_URL=https://boilerplate-node-2026.vercel.app/logo.png
-APP_ENV=development
-
-# --- PRODUCCIÓN ---
-# APP_PORT=10000
-# APP_URL=https://boilerplate-node-2026.onrender.com
-# APP_INFRASTRUCTURE=Servidor VPS Linux nativo gestionado mediante PM2 / Systemd
-# APP_NAME="Node|Vue Boilerplate"
-# APP_LOGO_URL=https://boilerplate-node-2026.vercel.app/logo.png
-# APP_ENV=production
-
-
-# ===========================================
-# 👑 CREDENCIALES DE SUPER ADMIN
-# ===========================================
-
-SUPER_ADMIN_EMAIL = admin@boilerplate.com
-SUPER_ADMIN_PASSWORD = tu_password_super_seguro
-
-
-# ===========================================
-# 🗄️ CONFIGURACIÓN DE BASE DE DATOS (DB)
-# ===========================================
-
-# --- LOCAL ---
-DB_URL="postgresql://dev_user:dev_password@postgres_dev:5432/boilerplate_db"
-DB_DIRECT_URL="postgresql://dev_user:dev_password@postgres_dev:5432/boilerplate_db"
-
-# --- PRODUCCIÓN ---
-# DB_URL="postgresql://postgres.<Project ID>:<Database password>@aws-X-<Región>.pooler.supabase.com:6543/postgres?pgbouncer=true"
-# DB_DIRECT_URL="postgresql://postgres.<Project ID>:<Database password>@aws-X-<Región>.pooler.supabase.com:5432/postgres?pgbouncer=true"
-
-
-# ===========================================
-# ✉️ CONFIGURACIÓN DE CORREO (MAIL)
-# ===========================================
-
-# --- LOCAL ---
-MAIL_CONNECTION=smtp
-MAIL_HOST=smtp.mailtrap.io
-MAIL_PORT=2525
-MAIL_USER=tu_usuario_mailtrap
-MAIL_PASS=tu_password_mailtrap
-MAIL_FROM=no-reply@boilerplate.com
-MAIL_ENABLE_VERIFICATION=false
-
-# --- PRODUCCIÓN ---
-# MAIL_CONNECTION=api
-# MAIL_HOST=smtp.mailtrap.io
-# MAIL_PORT=2525
-# MAIL_USER=tu_usuario_mailtrap
-# MAIL_PASS=tu_password_mailtrap
-# MAIL_FROM=no-reply@boilerplate.com
-# MAIL_ENABLE_VERIFICATION=false
-
-
-# ===========================================
-# 📦 ALMACENAMIENTO S3 (STORAGE)
-# ===========================================
-
-# --- LOCAL ---
-S3_ENDPOINT="http://minio:9000"
-S3_REGION="us-east-1"
-S3_ACCESS_KEY_ID="minio_admin"
-S3_SECRET_ACCESS_KEY="minio_password123"
-S3_BUCKET_NAME="app-uploads"
-S3_FORCE_PATH_STYLE="true" # Obligatorio para MinIO y Supabase S3
-S3_PUBLIC_URL="http://localhost:9000/app-uploads"
-
-# --- PRODUCCIÓN ---
-# S3_ENDPOINT="https://<Project ID>.storage.supabase.co/storage/v1/s3"               
-# S3_REGION="<Región>"
-# S3_ACCESS_KEY_ID="<S3 Access Key>"
-# S3_SECRET_ACCESS_KEY="<S3 Secret Access Key>"
-# S3_BUCKET_NAME="app-uploads"
-# S3_FORCE_PATH_STYLE="true"
-# S3_PUBLIC_URL="https://<Project ID>.supabase.co/storage/v1/object/public/app-uploads"
-
-
-# ===========================================
-# 🔐 AUTENTICACIÓN Y SEGURIDAD (JWT)
-# ===========================================
-
-# --- LOCAL ---
-JWT_SECRET="familytree_dev_jwt_secret_key_2026_super_secure"
-JWT_EXPIRES_IN="7d"
-
-# --- PRODUCCIÓN ---
-# Esta token lo puedes generar con el comando: openssl rand -hex 32
-# JWT_SECRET=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX             
-# JWT_EXPIRES_IN=24h
-
-
-# ===========================================
-# 🌐 CONFIGURACIÓN DEL FRONTEND (CLIENT)
-# ===========================================
-
-# --- LOCAL ---
-FRONTEND_URL=https://boilerplate-localhost.com
-FRONTEND_URL_LOCAL_VITE=http://localhost:5173
-FRONTEND_URL_LOCAL_VUE_CLI=http://localhost:8080
-
-# --- PRODUCCIÓN ---
-# FRONTEND_URL=https://boilerplate-node-2026.vercel.app
-
-
-# ===========================================
-# 🤖 INTEGRACIÓN DE IA (AI SERVICE)
-# ===========================================
-
-AI_PROVIDER=groq
-AI_API_KEY=gsk_tu_clave_aqui_xxxxxxxxx
-AI_MODEL=qwen/qwen3.8-27b
-
-
-# ===========================================
-# 🧹 GESTIÓN DE LOGS Y RETENCIÓN
-# ===========================================
-
-LOG_RETENTION_DAYS=30
-
-
-# ===========================================
-# 🌐 AUTENTICACIÓN SOCIAL MEDIA
-# ===========================================
-
-SOCIAL_GOOGLE_CLIENT_ID=tu-client-id.apps.googleusercontent.com
-SOCIAL_GOOGLE_CLIENT_SECRET=tu-client-secret
-
-SOCIAL_META_CLIENT_ID=tu-facebook-app-id
-SOCIAL_META_CLIENT_SECRET=tu-facebook-app-secret  
-
-SOCIAL_LINKEDIN_CLIENT_ID=tu_client_id
-SOCIAL_LINKEDIN_CLIENT_SECRET=tu_client_secret
-
-SOCIAL_INSTAGRAM_CLIENT_ID=tu-instagram-client-id
-SOCIAL_INSTAGRAM_CLIENT_SECRET=tu-instagram-client-secret
+```bash
+mkdir -p certs
+mkcert -cert-file certs/boilerplate-localhost.com+3.pem \
+  -key-file certs/boilerplate-localhost.com+3-key.pem \
+  boilerplate-localhost.com "*.boilerplate-localhost.com" localhost 127.0.0.1
 ```
 
-3. Levantar el entorno
-    ```Bash
-    # Construir e iniciar todos los contenedores
-    docker compose up -d --build
+3. **Variables de entorno** (no commits de secretos):
 
-    # Ejecutar migraciones y seeders iniciales
-    docker compose exec backend npx prisma migrate dev
-    docker compose exec backend node src/seeders/superadmin.seeder.js
-    ```
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+# Ajusta APP_NAME, correo, JWT_SECRET y credenciales sociales según necesites
+```
 
-4. Puntos de acceso local
-    + Aplicación Web (Frontend): `https://boilerplate-localhost.com`.
-    + API Health Check: `https://boilerplate-localhost.com/api/health`.
-    + Prisma Studio (GUI de BD): `http://localhost:5555`.
-    + MinIO Console (S3 Local): http://localhost:9001 (User: `minio_admin` | Pass: `minio_password123`)
+4. **Levantar stack, migrar y seed**:
+
+```bash
+docker compose up -d --build
+docker compose exec backend npx prisma migrate deploy
+docker compose exec backend npm run seed
+```
+
+Prisma Studio (opcional): `docker compose --profile studio up -d`
+
+5. **Puntos de acceso local**
+   - App: `https://boilerplate-localhost.com`
+   - Docs: `https://docs.boilerplate-localhost.com`
+   - API health: `https://boilerplate-localhost.com/api/v1/health`
+   - MinIO console: `http://localhost:9001` (`minio_admin` / `minio_password123`)
+   - Prisma Studio (con profile): `http://localhost:5555`
 
 ---
 
