@@ -5,12 +5,15 @@ const { t } = require('../i18n');
 const STATIC_VALIDATION_MSG_KEYS = {
     'Correo electrónico inválido': 'auth:emailInvalid',
     'Mínimo 6 caracteres': 'auth:passwordMin',
+    'Mínimo 8 caracteres': 'auth:passwordMin',
     'El nombre es obligatorio': 'auth:nameRequired',
     'El apellido es obligatorio': 'auth:lastNameRequired',
     'La contraseña es obligatoria': 'auth:passwordRequired',
     'El token es obligatorio': 'auth:tokenRequired',
     'La contraseña debe tener mínimo 6 caracteres': 'auth:passwordMin',
+    'La contraseña debe tener mínimo 8 caracteres': 'auth:passwordMin',
     'La contraseña debe tener al menos 6 caracteres': 'auth:passwordMin',
+    'La contraseña debe tener al menos 8 caracteres': 'auth:passwordMin',
 };
 
 /**

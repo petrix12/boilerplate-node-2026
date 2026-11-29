@@ -43,9 +43,8 @@ const errorHandler = async (err, req, res, next) => {
                 userId: req.user?.id || null
             }
         });
-        console.log('✅ Log de sistema registrado exitosamente en BD');
     } catch (dbErr) {
-        console.error('⚠️ Falló al insertar el log en la BD:', dbErr.message);
+        console.error('[SYSTEM] Falló al insertar el log en la BD:', dbErr.message);
     }
 
     // 3. Respuesta JSON al cliente
