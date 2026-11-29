@@ -184,6 +184,11 @@
 + Si `MAIL_ENABLE_VERIFICATION=true`, los tests de login deben crear usuarios ya verificados (p. ej. seed directo con Prisma) para no depender del SMTP.
 + Detalle de la capa multi-idioma: [p12_i18n](./p12_i18n).
 
+## 🔐 Suite RBAC
+
++ Archivo: `backend/src/tests/rbac.test.js`
++ Cubre 401 sin token, 403 de USER en `/users` y `/ai`, acceso SUPER_ADMIN, ingesta de logs autenticada y avatar admin por rol.
+
 ## 🤖 CI (GitHub Actions)
 
 + Workflow: `.github/workflows/ci.yml`
